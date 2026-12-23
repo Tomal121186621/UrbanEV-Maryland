@@ -79,8 +79,9 @@ static = {"Per-mile, freeways": tl.static_error_pct.get("sw_T6r"), "Per-mile, co
 # share of the remaining gap the instrument covers if every owner left with no running-cost advantage gives up the vehicle (advantage.py)
 XB = pd.read_csv(OUT / "advantage_exit_bound.csv").set_index("instrument").bound_cover_of_remaining_gap
 num = lambda v, f: f.format(v).replace("-", "$-$")
+NAME = {"Per-mile, all roads": "Per-mile charge", "Per-mile, freeways": "Freeway charge", "Per-mile, corridors": "Corridor toll"}   # the names used in the text
 out = []
 for (lab, col, rate), (_, r) in zip(INS, S.iloc[1:].iterrows()):
     pct = 100 * T[f"tax_{col}"].sum() * SAMPLE / 1e6 / float(RS.rstar_musd)                                   # of the full-fleet R*, as everywhere else in the paper
-    out.append(f"{lab} & {rate} & {pct:.0f} & $+${static.get(lab, 0.0):.0f} & {num(r.suits, '{:.2f}')} & {r.low_band_ratio:.2f} & {r.apt_vs_detached:.2f} & {100 * G[col]:.0f} & {100 * XB[col]:.0f} \\\\")
+    out.append(f"{NAME.get(lab, lab)} & {rate} & {pct:.0f} & $+${static.get(lab, 0.0):.0f} & {num(r.suits, '{:.2f}')} & {r.low_band_ratio:.2f} & {r.apt_vs_detached:.2f} & {100 * G[col]:.0f} & {100 * XB[col]:.0f} \\\\")
 (H.parent / "energy_policy_overleaf/tables/scorecard_tab.tex").write_text("\n".join(out) + "\n"); print("\n".join(out))

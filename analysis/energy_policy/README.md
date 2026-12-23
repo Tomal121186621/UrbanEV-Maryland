@@ -38,7 +38,7 @@ Each script reads the outputs of those above it. `cfg.py` holds the shared setti
 | 6 | `diversion_detail.py`, `diversion_groups.py` | where diverted traffic goes; who diverts |
 | 7 | `response_groups.py` | who avoids each instrument, by group of owner, with bootstrap tests |
 | 8 | `shift_map.py` | where the avoided charging and mileage go, by group |
-| 9 | `advantage_table.py`, `adoption_table.py`, `sens.py` | tables; sensitivity runs |
+| 9 | `revenue_table.py`, `advantage_table.py`, `adoption_table.py`, `sens.py` | tables; sensitivity runs |
 
 `baseline_check.py` checks a finished baseline before scenario runs are released.
 
@@ -56,6 +56,7 @@ Each script reads the outputs of those above it. `cfg.py` holds the shared setti
 | Fig. 10, traffic and the corridor toll | `figures/fig_diversion.py` |
 | Fig. 11, who pays, by income | `week/incidence.py` → `figures/fig_incidence.py` |
 | Figs. 12–13, running-cost advantage | `week/advantage.py` → `figures/fig_advantage.py`, `figures/fig_advantage_curve.py` |
+| Table 3, revenue at every simulated rate | `week/revenue_table.py` |
 | Table 4, running-cost advantage by group | `week/advantage_table.py` |
 | Table 5, the instruments compared | `week/incidence.py` |
 
