@@ -56,9 +56,9 @@ Each script reads the outputs of those above it. `cfg.py` holds the shared setti
 | Fig. 10, traffic and the corridor toll | `figures/fig_diversion.py` |
 | Fig. 11, who pays, by income | `week/incidence.py` → `figures/fig_incidence.py` |
 | Figs. 12–13, running-cost advantage | `week/advantage.py` → `figures/fig_advantage.py`, `figures/fig_advantage_curve.py` |
-| Table 3, revenue at every simulated rate | `week/revenue_table.py` |
-| Table 4, running-cost advantage by group | `week/advantage_table.py` |
-| Table 5, the instruments compared | `week/incidence.py` |
+| Table 4, revenue at every simulated rate | `week/revenue_table.py` |
+| Table 5, running-cost advantage by group | `week/advantage_table.py` |
+| Table 6, the instruments compared | `week/incidence.py` |
 
 `figures/ep_style.py` is the shared figure style. `inputs/make_mdot_change_events.py` builds the hourly road speeds from the travel time index network; `inputs/build_toll_inputs.py` sums each owner's toll payments.
 
