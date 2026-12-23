@@ -109,6 +109,13 @@ public class MobsimScopeEventHandling implements StartupListener, AfterMobsimLis
 	@Inject
 	private UrbanEVConfigGroup urbanEVConfig;
 
+	// Maryland study: per-vehicle state of charge recorded at the carry-over time (see stats.SocCarryOverListener)
+	private final java.util.concurrent.ConcurrentHashMap<Id<ElectricVehicle>, Double> carrySoc = new java.util.concurrent.ConcurrentHashMap<>();
+
+	public void recordCarrySoc(Id<ElectricVehicle> id, double socJoule) {
+		carrySoc.put(id, socJoule);
+	}
+
 	public void addMobsimScopeHandler(MobsimScopeEventHandler handler) {
 		eventHandlers.add(handler);
 		eventsManager.addHandler(handler);
@@ -176,6 +183,31 @@ public class MobsimScopeEventHandling implements StartupListener, AfterMobsimLis
 		iterationNumber = iterationCounter.getIterationNumber();
 		eventHandlers.forEach(eventsManager::removeHandler);
 		eventHandlers.clear();
+
+		// Maryland study: periodic boundary condition. Each vehicle starts the next iteration with its own charge at
+		// the carry-over time of this iteration; the final state is written per vehicle to output_evehicles.xml.
+		if (se.urbanEV.stats.SocCarryOverListener.ENABLED) {
+			if (!carrySoc.isEmpty()) {
+				new java.util.ArrayList<>(electricFleetSpecification.getVehicleSpecifications().values()).forEach(ev -> {
+					Double soc = carrySoc.get(ev.getId());
+					if (soc == null) return;
+					double initialSoc = Math.max(0.0, Math.min(soc, ev.getBatteryCapacity()));
+					electricFleetSpecification.replaceVehicleSpecification(ImmutableElectricVehicleSpecification.newBuilder()
+							.id(ev.getId())
+							.vehicleType(ev.getVehicleType())
+							.chargerTypes(ev.getChargerTypes())
+							.initialSoc(initialSoc)
+							.batteryCapacity(ev.getBatteryCapacity())
+							.build());
+				});
+				carrySoc.clear();
+			}
+			if (iterationNumber == lastIteration) {
+				new ElectricFleetWriter(electricFleetSpecification.getVehicleSpecifications().values().stream())
+						.write(Paths.get(controlerIO.getOutputPath(), "output_evehicles.xml").toString());
+			}
+			return;
+		}
 
 		// Todo: Check and revise this whole part
 		if (iterationNumber == lastIteration && endTime/(24*60*60)>1 && endTime%(24*60*60)==0 && lastIteration!=0) {

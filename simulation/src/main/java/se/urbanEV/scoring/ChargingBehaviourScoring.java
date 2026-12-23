@@ -38,14 +38,50 @@ public class ChargingBehaviourScoring implements SumScoringFunction.ArbitraryEve
     private final boolean isPhev;
     private final double phevGasCostPerKwh;
     static final String GAS_FALLBACK_ACT = "gas_fallback";
+    static final boolean HOME_TOU_PRICING = Boolean.parseBoolean(System.getProperty("homeTouPricing", "true"));
+    // Maryland study (2026-12): two switches, both off by default.
+    // -DdwellAtValueOfTime=true  values time at a dedicated fast-charging stop at the driver's value of time,
+    //     50% of hourly household income (U.S. DOT guidance for personal local travel), instead of 6 utils/h.
+    // -DbevEmergencyFastCharge=true  a battery-electric vehicle whose battery cannot supply a leg is treated as making
+    //     an unplanned fast-charging stop: the unmet energy is bought at the fast-charging price and the charging time
+    //     (energy / -DemergencyDcKw, default 75 kW) is valued at the driver's value of time. The stop is not routed.
+    static final boolean DWELL_AT_VOT = Boolean.parseBoolean(System.getProperty("dwellAtValueOfTime", "false"));
+    static final boolean BEV_EMERGENCY_DC = Boolean.parseBoolean(System.getProperty("bevEmergencyFastCharge", "false"));
+    static final double EMERGENCY_DC_KW = Double.parseDouble(System.getProperty("emergencyDcKw", "75"));
+    // -DbetaMoneyFromValueOfTime=true  sets each driver's marginal utility of money to the marginal utility of time
+    //     (chargingTimeUtility, 6 utils/h) divided by the driver's value of time, the MATSim convention
+    //     (Kickhoefer, Grether and Nagel 2011; Parishwad et al. 2026), instead of the betaMoney person attribute.
+    static final boolean BETA_FROM_VOT = Boolean.parseBoolean(System.getProperty("betaMoneyFromValueOfTime", "false"));
+    private final double valueOfTimePerHour;
 
     @Inject
     public ChargingBehaviourScoring(final ChargingBehaviourScoringParameters params, Person person) {
         this.params = params;
         this.person = person;
-        this.personBetaMoney = resolveBetaMoney(params, person);
+        this.personBetaMoney = BETA_FROM_VOT
+                ? params.chargingTimeUtility_util_per_s * 3600.0 / resolveValueOfTime(person)
+                : resolveBetaMoney(params, person);
         this.isPhev = "PHEV".equalsIgnoreCase(String.valueOf(person.getAttributes().getAttribute("evType")));
         this.phevGasCostPerKwh = resolvePhevGasCostPerKwh(params, person);
+        this.valueOfTimePerHour = resolveValueOfTime(person);
+    }
+
+    /** Value of time, $/h: 50% of household income / 2,080 h. Falls back to $18/h without an income attribute. */
+    private static double resolveValueOfTime(Person person) {
+        Object attr = person.getAttributes().getAttribute("income");
+        if (attr != null) {
+            try {
+                double v = Double.parseDouble(attr.toString());
+                if (Double.isFinite(v) && v > 0.0) return 0.5 * v / 2080.0;
+            } catch (NumberFormatException ignored) { }
+        }
+        return 18.0;
+    }
+
+    /** Utils per hour of time at a dedicated fast-charging stop (negative). */
+    private double timeUtilityPerHour() {
+        return DWELL_AT_VOT ? personBetaMoney * params.alphaScaleCost * valueOfTimePerHour
+                : params.chargingTimeUtility_util_per_s * 3600.0;
     }
 
     private static double resolvePhevGasCostPerKwh(ChargingBehaviourScoringParameters params, Person person) {
@@ -102,6 +138,19 @@ public class ChargingBehaviourScoring implements SumScoringFunction.ArbitraryEve
                     chargingBehaviorScoresCollector.addScoringComponentValue(ScoreComponents.GAS_FALLBACK, delta_score);
                     chargingBehaviorScoresCollector.addScoringPerson(ScoreComponents.GAS_FALLBACK, person.getId());
                     score += delta_score;
+                }
+                if (!isPhev && BEV_EMERGENCY_DC && deficitKWh != null && deficitKWh > 0.0) {
+                    // unplanned fast-charging stop: energy at the fast-charging price (including any public
+                    // surcharge or excise), time at the value of time
+                    double cost = deficitKWh * (params.resolveUnitCost("DCFC") + params.resolveExcise("DCFC"));
+                    double d_cost = personBetaMoney * params.alphaScaleCost * cost;
+                    double d_time = timeUtilityPerHour() * deficitKWh / EMERGENCY_DC_KW;
+                    chargingBehaviorScoresCollector.addScoringComponentValue(ScoreComponents.CHARGING_COST, d_cost);
+                    chargingBehaviorScoresCollector.addScoringPerson(ScoreComponents.CHARGING_COST, person.getId());
+                    chargingBehaviorScoresCollector.addScoringComponentValue(ScoreComponents.CHARGING_TIME, d_time);
+                    chargingBehaviorScoresCollector.addScoringPerson(ScoreComponents.CHARGING_TIME, person.getId());
+                    chargingBehaviorScoresCollector.recordTypedSession("DCFC_EMERGENCY", deficitKWh, cost);
+                    score += d_cost + d_time;
                 }
                 return;
             }
@@ -206,7 +255,9 @@ public class ChargingBehaviourScoring implements SumScoringFunction.ArbitraryEve
                     // DCFC, and Tesla SC all bill flat per MD operator pricing schedules (Phase 4).
                     // This matches Parishwad et al. upstream and MD market reality (most public L2
                     // is operator-priced flat, not utility-tariff pass-through).
-                    boolean touApplies = "home".equalsIgnoreCase(chargerType);
+                    // Maryland study (2026-12): the default residential tariff in Maryland is flat and time-of-use
+                    // rates are opt-in, so the multiplier can be switched off with -DhomeTouPricing=false.
+                    boolean touApplies = HOME_TOU_PRICING && "home".equalsIgnoreCase(chargerType);
                     if (touApplies) {
                         Double pricingTime = chargingBehaviourScoringEvent.getPricingTime();
                         double tForPricing = (pricingTime != null) ? pricingTime : event.getTime();
@@ -268,7 +319,7 @@ public class ChargingBehaviourScoring implements SumScoringFunction.ArbitraryEve
                 Double effPowerKW = chargingBehaviourScoringEvent.getEffectiveChargingPowerKW();
                 if (dwellCosted && effPowerKW != null && effPowerKW > 0.0) {
                     double durationSec = (energyChargedKWh / effPowerKW) * 3600.0;
-                    double delta_score_time = params.chargingTimeUtility_util_per_s * durationSec;
+                    double delta_score_time = timeUtilityPerHour() * durationSec / 3600.0;
                     chargingBehaviorScoresCollector.addScoringComponentValue(ScoreComponents.CHARGING_TIME, delta_score_time);
                     chargingBehaviorScoresCollector.addScoringPerson(ScoreComponents.CHARGING_TIME, person.getId());
                     score += delta_score_time;

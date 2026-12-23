@@ -1,6 +1,6 @@
 # UrbanEV-Maryland
 
-**A generative agent-based framework for electric-vehicle charging demand and road-funding policy analysis in Maryland.**
+**An agent-based framework for electric-vehicle charging demand and road-funding policy in Maryland.**
 
 Center for Multimodal Mobility (CMMM) · Department of Civil & Environmental Engineering · University of Maryland, College Park
 
@@ -8,112 +8,106 @@ Center for Multimodal Mobility (CMMM) · Department of Civil & Environmental Eng
 
 ## What this is
 
-As light-duty travel electrifies, the per-gallon fuel tax that funds state roads erodes. Whether any replacement instrument — per-kWh charging surcharges, flat registration fees, distance-based road-use charges, corridor tolls — can recover the lost revenue adequately depends on jointly distributed microscopic quantities: who owns EVs, how far they drive, and where and how they charge.
+As cars electrify, the per-gallon fuel tax that pays for state roads shrinks. Whether a replacement (a per-kWh charging surcharge, a flat registration fee, a per-mile charge, a toll on main corridors) recovers that revenue, and who ends up paying it, depends on who owns electric vehicles, how far they drive, and where and when they charge.
 
-This repository contains the complete modeling chain that answers that question for Maryland:
+This repository holds the modelling chain that answers those questions for Maryland:
 
 ```mermaid
 flowchart LR
-    A[BMC/TPB travel survey] --> B[Population CVAE]
-    A --> C[Trip CVAE]
+    A[Household travel surveys] --> B[Population model<br/>variational autoencoder]
+    A --> C[Trip model<br/>conditional variational autoencoder]
     B --> D[Synthetic Maryland population]
     C --> D
-    D --> E[EV ownership logit<br/>MVA county calibration]
-    E --> F[Fleet + charger + location assignment]
-    F --> G[MATSim / UrbanEV simulation<br/>148,302 EV owners<br/>AADT-congested network]
-    G --> H[Shadow gas-tax gap R*]
-    G --> I[Policy instruments:<br/>surcharges, fees, RUC, tolls]
-    H --> J[Revenue adequacy comparison]
+    D --> E[EV ownership logit<br/>calibrated to county registrations]
+    E --> F[Fleet, chargers, activity locations]
+    F --> G[MATSim / UrbanEV simulation<br/>148,302 EV owners<br/>measured road speeds]
+    G --> H[Fuel tax displaced, R*]
+    G --> I[Instruments: surcharges,<br/>fees, per-mile charges, tolls]
+    H --> J[Revenue, incidence,<br/>behavioural response]
     I --> J
 ```
 
-Two plain conditional variational autoencoders (CVAEs) synthesize the household population and its activity-travel demand from survey microdata. A registration-calibrated binomial logit assigns EV ownership. Vehicles, chargers, and geolocated activities are attached, and MATSim with the UrbanEV extension simulates every charging decision of Maryland's 148,302 EV owners on a network carrying observed recurring congestion. The converged baseline prices the shadow gas-tax gap (R* ≈ $33.3M/yr) and every candidate recovery instrument is evaluated on the same simulated behavior.
+A variational autoencoder generates the population and a conditional variational autoencoder its daily travel, both trained on survey microdata. A binomial logit calibrated to county registrations assigns electric-vehicle ownership. Vehicles, chargers and activity locations are attached, and MATSim with the UrbanEV extension simulates every owner's charging and route choices. The run without any instrument gives the fuel tax the fleet displaces (R\*), and every instrument is evaluated on the same simulated owners.
+
+## Two papers, two sets of scripts
+
+| Paper | Design | Scripts |
+|---|---|---|
+| **How should electric vehicles pay for roads? Revenue, incidence and adoption pressure of fuel-tax replacements in Maryland** (Tomal and Cirillo; manuscript prepared for *Energy Policy*) | Seven simulated days, days 2–5 measured, road speeds from the MDOT SHA travel time index | `analysis/energy_policy/`, `simulation/scenarios/week/` |
+| **A Digital Twin for Electric Vehicle Adoption, Charging, and Transportation Finance** (Tomal and Cirillo; TRB Annual Meeting 2027, paper TRBAM-27-01771) | Three simulated days, count-based road speeds | `analysis/trb_2027/`, `simulation/scenarios/` |
+
+The Energy Policy manuscript supersedes the TRB paper's results. Population synthesis, fleet assignment and the Java extension are shared.
 
 ## Repository layout
 
 ```
 pipeline/                     Python synthesis pipeline (run stages in order)
-├── src/                      plain CVAE (encoder/latent/decoder, mixed heads), metrics
+├── src/                      autoencoder models, encoders, trip representation, metrics
 └── scripts/
-    ├── s0_clean/             00: codebook-driven survey cleaning, dedup, imputation,
-    │                             trip-feasibility filters, cleaning manifest
-    ├── s1_population/        01: household CVAE training (survey-weighted ELBO)
-    ├── s2_trips/             02: conditional trip CVAE, feasibility-constrained decoding
-    ├── s3_ownership/         03: synthesis to MD scale
-    │                         04: Burra–Cirillo ownership logit + per-county MVA
-    │                             calibration (bisection on county constants)
-    ├── s4_validation/        07–11: marginals (TVD), joint associations (Cramér's V),
-    │                             trips, EV fleet, model comparisons
-    ├── s5_geolocation/       OSM POI placement preserving CVAE-generated distances
-    └── s6_plans/             06: MATSim plans + fleet build (build of record)
-                              make_phev_gas_costs.py: per-archetype gasoline fallback
+    ├── s0_clean/             survey cleaning
+    ├── s1_population/        population model training and synthesis
+    ├── s2_trips/             trip model training (02e is the production model)
+    ├── s3_ownership/         ownership logit and county calibration
+    ├── s4_validation/        marginals, joint associations, trips, fleet
+    ├── s5_geolocation/       activity placement on OpenStreetMap points of interest
+    └── s6_plans/             MATSim plans and fleet (06 is the build of record)
 
 simulation/                   Java MATSim/UrbanEV extension (Maven, JDK 17)
 ├── pom.xml
-├── src/                      key extensions over upstream UrbanEV:
-│   │                         · per-agent income-scaled marginal utility of money
-│   │                         · per-charger-type pricing + residential time-of-use
-│   │                         · per-kWh road-use excise (policy lever)
-│   │                         · PHEV charge-sustaining gasoline fallback (emergent
-│   │                           utility factor) — scoring + discharging handlers
-│   │                         · dwell-time opportunity cost (DCFC-only, by ablation)
-│   │                         · free public L2 charger type (AFDC-matched)
-│   │                         · MATSim roadpricing wiring for corridor/interstate tolls
-└── scenarios/                run configs: baseline, 12-scenario policy sweep, tolls,
-                              seed replicates (UQ), price sensitivity, 100% fleet
+├── src/                      extensions over upstream UrbanEV:
+│                             · income-scaled marginal utility of money per agent
+│                             · prices per charger type; per-kWh excise (policy lever)
+│                             · plug-in hybrid gasoline fallback (electric share is an outcome)
+│                             · time cost of dedicated fast-charging stops
+│                             · road pricing for corridor and freeway charges
+└── scenarios/                three-day run configurations (TRB paper)
+    └── week/                 seven-day run configurations and launchers (Energy Policy)
 
-analysis/                     post-run analysis + publication figures (pubfig style)
-                              · AADT time-variant network builder (v3: ramp/mainline
-                                matching, K-factor profiles, BPR α=0.15 β=4/8)
-                              · revenue frontiers (Laffer), policy ladder
-                              · toll diversion mapping vs no-toll reference
-                              · congestion + free-speed maps, validation panels
-                              · ChargePoint occupancy panel collector + validation
+analysis/
+├── energy_policy/            every table, figure and number of the Energy Policy manuscript
+│   ├── week/                 analysis chain on the seven-day runs
+│   ├── figures/              figure scripts (monochrome journal style)
+│   └── inputs/               measured-speed network events, per-owner toll payments
+├── trb_2027/                 analysis and figures of the TRB paper
+└── chargepoint_collector/    collector for the public-station occupancy panel
 
-docs/
-├── research/                 sourcing notes: charging prices, gas-tax baseline,
-│                             utility TOU tariffs, scale management
-└── reports/                  methodology report (LaTeX) + verification PDFs:
-                              TVD, TTI, make/model provenance, sample equivalence
-
-reference/                    small citable lookup tables:
-                              · ev_counterfactual_mpg_lookup.csv (57 archetypes,
-                                per-row fueleconomy.gov URLs + retrieval dates)
-                              · phev_gas_fallback_costs.csv (AAA ÷ EPA CS-mpg)
+docs/                         sourcing notes and verification reports
+reference/                    small lookup tables (EPA ratings, gasoline cost per model)
 ```
 
-## Data (not included — sources and access)
+See [`analysis/energy_policy/README.md`](analysis/energy_policy/README.md) for which script produces which table and figure.
 
-Input data are excluded for size and licensing reasons. Every source is public or available by request:
+## Data (not included)
+
+Input data are left out for size and licensing reasons.
 
 | Data | Source | Role |
 |---|---|---|
-| BMC/TPB Regional Travel Survey 2017–18 microdata | Baltimore Metropolitan Council (data request) | CVAE training |
-| MDOT MVA EV registrations by county (monthly) | [opendata.maryland.gov](https://opendata.maryland.gov) | ownership calibration targets |
-| MDOT SHA AADT segments (2024) | Maryland SHA open data | congestion loading |
-| AFDC station registry | [afdc.energy.gov](https://afdc.energy.gov/stations) | charger network + free-L2 shares |
-| EPA vehicle specifications | [fueleconomy.gov](https://www.fueleconomy.gov) (per-row URLs in `reference/`) | batteries, consumption, counterfactual mpg |
-| AAA Maryland fuel prices | [gasprices.aaa.com](https://gasprices.aaa.com/?state=MD) | PHEV gasoline fallback |
-| ChargePoint occupancy panel (May 2–26, 2026; 1.76M polls, 455 stations) | collected by the authors (collector script included) | charging validation |
-| Census ACS 2020–24, TIGER 2020 tracts | census.gov | independent validation, geolocation |
-| OpenStreetMap Maryland extract | geofabrik.de | POIs, road network |
+| Regional Travel Survey 2017–18 and Maryland Statewide Household Travel Survey 2018–19 | Metropolitan Washington Council of Governments; Baltimore Metropolitan Council (by request) | model training |
+| EV registrations by county | [opendata.maryland.gov](https://opendata.maryland.gov) | ownership calibration |
+| Travel time index network, 2019 | Maryland State Highway Administration | road speeds (seven-day runs) |
+| AADT segments | Maryland State Highway Administration | road speeds (three-day runs) |
+| INRIX probe speeds, selected freeways | RITIS (licensed) | check of the imposed speeds |
+| Station registry | [afdc.energy.gov](https://afdc.energy.gov/stations) | charger network |
+| Vehicle specifications | [fueleconomy.gov](https://www.fueleconomy.gov) | batteries, consumption, comparison vehicles |
+| Fuel prices | [gasprices.aaa.com](https://gasprices.aaa.com/?state=MD) | hybrid gasoline cost |
+| ChargePoint occupancy panel, May 2026 | collected by the authors (collector included) | charging validation |
+| ACS 2020–24, TIGER tracts | census.gov | independent validation, geolocation |
+| OpenStreetMap Maryland extract | geofabrik.de | points of interest, road network |
 
-**Provenance note:** county×powertrain EV shares are MVA data; make/model shares *within* powertrain are estimated from 2025 U.S. sales tracking (Cox Automotive/KBB, InsideEVs) because MVA county data carry no model detail — see `docs/reports/MakeModel_Assignment_Report.pdf`.
+The travel surveys, the station panel and the INRIX speeds are subject to third-party agreements and cannot be redistributed.
 
 ## Reproduction
 
-**1. Python pipeline** (Python ≥3.11; PyTorch, pandas, numpy, scipy, geopandas, matplotlib):
+**1. Synthesis** (Python ≥ 3.11; PyTorch, pandas, numpy, scipy, geopandas, matplotlib, pyarrow). Place the raw data as described in `pipeline/README.md`, then:
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install torch pandas numpy scipy geopandas matplotlib pyarrow
-# place raw data per the table above, then run stages in order:
 python pipeline/scripts/s0_clean/00_clean_survey.py
 python pipeline/scripts/s1_population/01_train_population_cvae.py
-python pipeline/scripts/s2_trips/02_train_trip_cvae.py
-python pipeline/scripts/s3_ownership/03_synthesize.py
+python pipeline/scripts/s2_trips/02e_train_trip_disc.py
+python pipeline/scripts/s1_population/03_synthesize.py
 python pipeline/scripts/s3_ownership/04_ev_ownership_cirillo.py
-python pipeline/scripts/s6_plans/06_build_plans.py        # build of record (EV-only)
+python pipeline/scripts/s6_plans/06_build_plans.py
 python pipeline/scripts/s4_validation/07_validate.py
 ```
 
@@ -122,39 +116,42 @@ python pipeline/scripts/s4_validation/07_validate.py
 ```bash
 cd simulation
 mvn package -DskipTests -Denforcer.skip=true
-java -Xmx20g -cp target/UrbanEV-Maryland-1.0-jar-with-dependencies.jar \
-     se.umd.MdEVMain scenarios/config_gasfb4_baseline_25pct.xml
+python scenarios/week/run_week_all.py        # seven-day runs
 ```
 
-The baseline runs a deterministic 25% fleet sample (plug counts ×0.25 floor 1, flow 0.25, storage 0.25^0.75) for 50 co-evolutionary iterations; policy scenarios warm-start from the converged baseline plans. A paired full-fleet run verifies sample equivalence (`docs/reports/Sample_Equivalence_Report.pdf`).
+The seven-day runs use a 25% sample of owners, the same day of travel repeated seven times, and 50 iterations with no new plans in the last ten. `run_week_all.py` sets the options each run uses and starts a run when its inputs are finished; scenario runs start from the converged baseline plans. The main class is `se.umd.MdEVMain` and takes a configuration file.
 
-**3. Analysis:** scripts in `analysis/` regenerate every figure and table from the run outputs.
+**3. Analysis.** `analysis/energy_policy/week/` reads the finished runs and writes the paper's tables and numbers; `analysis/energy_policy/figures/` draws the figures.
 
-## Headline results
+The scripts were run from a project folder that also holds the inputs and run outputs. Set `URBANEV_ROOT` to that folder on another machine; the expected layout is described in `analysis/energy_policy/README.md`.
 
-| Instrument | Rate | Revenue | % of R* |
-|---|---|---|---|
-| Gas-tax benchmark | $0.466/gal | $33.3M | 100 |
-| Public surcharge (ceiling) | +$2.00/kWh | $9.2M | 28 |
-| Home surcharge at R* | +$0.12/kWh | $33.3M | 100 |
-| Flat registration fee | $225/yr | $33.3M | 100 |
-| Universal road-use charge | 1.6¢/mi | $33.3M | 100 |
-| Interstate road-use charge | 3.0¢/mi | $31.1M | 93 |
-| Corridor toll | 5.7¢/mi | $30.4M | 91 |
+## Main results (Energy Policy manuscript, runs of December 2026)
 
-Public surcharges fail structurally (small, elastic base leaking to home charging and PHEV gasoline). Distance-based instruments recover the gap, losing only 4–6% of tolled VMT to diversion.
+The fleet displaces **$33.0 million a year** of fuel tax (R\*).
 
-**Validation:** population TVD 0.045 (held-out survey) / 0.070 (independent ACS); Cramér's V error 0.057; trip TVDs 0.036–0.063; county fleet MAPE 3.1% (r>0.999); ChargePoint occupancy r=0.78, session starts r=0.93 (0.84 daytime); emergent PHEV utility factor 0.50–0.59 vs EPA rated 0.58; seed-replicate CVs ≤1.2% on all headline metrics.
+| Instrument | Rate | Revenue, % of R\* |
+|---|---|---|
+| Flat fee | $223 a year | 100 |
+| Maryland's enacted fee | $125 / $100 | 53 |
+| Per-mile charge, all roads | 1.65 ¢/mi | 100 |
+| Per-mile charge, freeways | 3.0 ¢/mi | 89 |
+| Per-mile charge, main corridors | 5.7 ¢/mi | 88 |
+| Residential charging surcharge | 6 ¢/kWh | 97 |
+| Public charging surcharge | 50 ¢/kWh | 82 |
+
+A residential surcharge closes the gap at about 6 ¢/kWh because owners with a home charger have almost nowhere else to charge. A public surcharge loses 29% of planned public charging at 50 ¢/kWh, most of it to home charging and, for plug-in hybrids, to gasoline; the owners who keep paying are those without a home charger. These figures may change until the paper is published.
 
 ## Citation
 
-> Tomal, R. S., and C. Cirillo (2026). *A Generative Agent-Based Framework for Electric-Vehicle Charging Demand and Road-Funding Policy: From Conditional Variational Autoencoders to Large-Scale UrbanEV Simulation in Maryland.* TRB Annual Meeting manuscript.
+> Tomal, R. S., and C. Cirillo. *How should electric vehicles pay for roads? Revenue, incidence and adoption pressure of fuel-tax replacements in Maryland.* Manuscript, University of Maryland, 2026.
 
-Upstream components: MATSim (Horni, Nagel & Axhausen 2016) · UrbanEV extension (Adenaw & Lienkamp 2021; Parishwad, Gao & Najafi 2026) · EV ownership specification (Burra & Cirillo 2024).
+> Tomal, R. S., and C. Cirillo. *A Digital Twin for Electric Vehicle Adoption, Charging, and Transportation Finance.* Transportation Research Board Annual Meeting, 2027, paper TRBAM-27-01771.
+
+Upstream components: MATSim (Horni, Nagel and Axhausen 2016) · UrbanEV (Adenaw and Lienkamp 2021; Parishwad, Gao and Najafi 2026) · ownership model (Burra and Cirillo 2024, [doi:10.1016/j.tbs.2024.100834](https://doi.org/10.1016/j.tbs.2024.100834)).
 
 ## Acknowledgments
 
-MDOT and the Baltimore Metropolitan Council for data access. Generative-AI tools assisted with code and editing; all results were verified by the authors.
+Supported by the Center for MultiModal Mobility (CMMM), a U.S. Department of Transportation Tier 1 University Transportation Center at the University of Maryland. MDOT and the Baltimore Metropolitan Council provided data access. Generative-AI tools assisted with code and editing; all results were verified by the authors.
 
 ## Contact
 

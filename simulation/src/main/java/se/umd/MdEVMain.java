@@ -119,6 +119,15 @@ public class MdEVMain {
             @Override
             public void install() {
                 addPlanStrategyBinding("ChangeChargingBehaviour").toProvider(ChangeChargingBehaviour.class);
+                // Opportunity- and dwell-aware alternative. Selected per scenario via the
+                // replanning strategy name; the stock operator above is untouched so the two
+                // can be compared on identical inputs and seeds.
+                addPlanStrategyBinding("InformedChargingBehaviour")
+                        .toProvider(se.urbanEV.planning.InformedChargingBehaviour.class);
+                // Q-learning charging policy: the co-evolutionary loop supplies the training
+                // loop (iterations = episodes), the scoring function supplies the reward.
+                addPlanStrategyBinding("QLearningChargingBehaviour")
+                        .toProvider(se.urbanEV.planning.QLearningChargingBehaviour.class);
             }
         });
 

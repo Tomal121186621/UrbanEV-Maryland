@@ -66,10 +66,14 @@ MD = {"ALLEGANY": "24001", "ANNE ARUNDEL": "24003", "BALTIMORE": "24005", "CALVE
       "SAINT MARYS": "24037", "ST. MARY'S": "24037", "SOMERSET": "24039", "TALBOT": "24041",
       "WASHINGTON": "24043", "WICOMICO": "24045", "WORCESTER": "24047", "BALTIMORE CITY": "24510"}
 
-# home-charger base probability by (home_type, ownership 1=own/2=rent) — EV-owner literature
+# home-charger base probability by (home_type, ownership 1=own/2=rent).
+# Shape follows the dwelling x tenure gradient of Ge et al. 2021 (NREL/TP-5400-81065,
+# Table 1); level is set by the NREL-278 county rescale below, so only ratios matter.
 HOME_P = {(1, 1): 0.94, (1, 2): 0.62, (2, 1): 0.90, (2, 2): 0.58,
           (3, 1): 0.50, (3, 2): 0.35, (4, 1): 0.72, (4, 2): 0.55,
           (5, 1): 0.40, (5, 2): 0.35}
+# income multiplier: span 0.80/1.05 = 0.76 matches the single-family income gradient
+# in CEC-600-2022-021 Table C-5 (25% -> 33% existing access, ratio 0.758)
 INC_MULT = {1: 0.80, 2: 0.83, 3: 0.87, 4: 0.92, 5: 0.97, 6: 1.0, 7: 1.03, 8: 1.05}
 EV_PEN_2026 = 0.063                  # 148k EVs / ~2.34M passenger vehicles
 

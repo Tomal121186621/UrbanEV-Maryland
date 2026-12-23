@@ -17,15 +17,15 @@ import java.util.Set;
 
 public class ChangeChargingBehaviourModule implements PlanStrategyModule, ChargingBehaviourScoringEventHandler {
 
-    private static final String CHARGING_IDENTIFIER = " charging";
+    protected static final String CHARGING_IDENTIFIER = " charging";
     private static final String CHARGING_FAILED_IDENTIFIER = " charging failed";
     // MD 5-way fork: typed-suffix forms ("<X> charging-L2", "-DCFC", "-DCFC_TESLA").
-    private static final String CHARGING_TYPE_SEP = " charging-";
+    protected static final String CHARGING_TYPE_SEP = " charging-";
     // MD fork (2026-07): "L2F" = free public L2 (AFDC pricing="Free" stations). Same
     // connector as L2 — any L2-capable vehicle may use it (see eligibleTypesFor and the
     // membership normalization in VehicleChargingHandler.findBestCharger).
     private static final String[] PUBLIC_TYPES = { "L2", "L2F", "DCFC", "DCFC_TESLA" };
-    private static final String DEFAULT_PUBLIC_TYPE = "L2"; // cheapest, broadest availability
+    protected static final String DEFAULT_PUBLIC_TYPE = "L2"; // cheapest, broadest availability
 
     /** True if the activity carries any charging suffix (typed or legacy untagged). */
     private static boolean hasChargingSuffix(String type) {
@@ -38,7 +38,7 @@ public class ChangeChargingBehaviourModule implements PlanStrategyModule, Chargi
     }
 
     /** Strip any charging-related suffix (typed, legacy, or failed) from an activity type. */
-    private static String stripChargingSuffix(String type) {
+    static String stripChargingSuffix(String type) {
         if (type == null) return null;
         int sep = type.indexOf(CHARGING_TYPE_SEP);
         if (sep >= 0) return type.substring(0, sep);
@@ -48,7 +48,7 @@ public class ChangeChargingBehaviourModule implements PlanStrategyModule, Chargi
     }
 
     /** Returns the embedded type suffix ("L2"/"DCFC"/"DCFC_TESLA") if present, else null. */
-    private static String getTypeSuffix(String type) {
+    protected static String getTypeSuffix(String type) {
         if (type == null) return null;
         int sep = type.indexOf(CHARGING_TYPE_SEP);
         if (sep < 0) return null;
@@ -57,11 +57,11 @@ public class ChangeChargingBehaviourModule implements PlanStrategyModule, Chargi
         if (sp > 0) suffix = suffix.substring(0, sp);
         return suffix;
     }
-    private final Random random = org.matsim.core.gbl.MatsimRandom.getLocalInstance();
+    protected final Random random = org.matsim.core.gbl.MatsimRandom.getLocalInstance();
     private Scenario scenario;
     private Network network;
     private Population population;
-    private UrbanEVConfigGroup evCfg;
+    protected UrbanEVConfigGroup evCfg;
     private int maxNumberSimultaneousPlanChanges;
     private Double timeAdjustmentProbability;
     private int maxTimeFlexibility;
@@ -195,7 +195,7 @@ public class ChangeChargingBehaviourModule implements PlanStrategyModule, Chargi
         }
     }
 
-    private void addChargingActivity(List<PlanElement> planElements, ArrayList<Integer> noChargingActIds) {
+    protected void addChargingActivity(List<PlanElement> planElements, ArrayList<Integer> noChargingActIds) {
         addChargingActivity(planElements, noChargingActIds, null);
     }
 
@@ -205,7 +205,7 @@ public class ChangeChargingBehaviourModule implements PlanStrategyModule, Chargi
      * Non-home activities get a typed suffix " charging-<TYPE>" sampled from the person's
      * eligible public types (defaults to L2 — cheapest, broadest availability).
      */
-    private void addChargingActivity(List<PlanElement> planElements, ArrayList<Integer> noChargingActIds, Person person) {
+    protected void addChargingActivity(List<PlanElement> planElements, ArrayList<Integer> noChargingActIds, Person person) {
         int n = noChargingActIds.size();
         if (n > 0) {
             int randInt = random.nextInt(n);
@@ -238,7 +238,7 @@ public class ChangeChargingBehaviourModule implements PlanStrategyModule, Chargi
         }
     }
 
-    private void removeChargingActivity(List<PlanElement> planElements, ArrayList<Integer> successfulChargingActIds) {
+    protected void removeChargingActivity(List<PlanElement> planElements, ArrayList<Integer> successfulChargingActIds) {
         int n = successfulChargingActIds.size();
         if (n > 0) {
             int randInt = random.nextInt(n);
@@ -332,7 +332,7 @@ public class ChangeChargingBehaviourModule implements PlanStrategyModule, Chargi
      * "charger_types" (comma-separated); finally defaults to all public types (optimistic —
      * findBestCharger will fail-and-mark for actually-incompatible swaps).
      */
-    private Set<String> eligibleTypesFor(Person person) {
+    protected Set<String> eligibleTypesFor(Person person) {
         Set<String> out = new HashSet<>();
         // Try scenario.getVehicles() via personId-as-vehicleId convention
         try {
@@ -375,7 +375,7 @@ public class ChangeChargingBehaviourModule implements PlanStrategyModule, Chargi
      * Mirrors MobsimScopeEventHandling.addPrivateCharger's gate (line 165) so
      * "work charging" bare tags are only emitted for agents who actually own one.
      */
-    private static boolean hasWorkCharger(Person person) {
+    protected static boolean hasWorkCharger(Person person) {
         if (person == null) return false;
         Object v = person.getAttributes().getAttribute("workChargerPower");
         if (v == null) return false;
@@ -392,7 +392,7 @@ public class ChangeChargingBehaviourModule implements PlanStrategyModule, Chargi
      * (homeChargerPower &gt; 0); everyone else charges near home at PUBLIC
      * chargers via the typed-suffix branch and is billed public prices.
      */
-    private static boolean hasHomeCharger(Person person) {
+    protected static boolean hasHomeCharger(Person person) {
         if (person == null) return false;
         Object v = person.getAttributes().getAttribute("homeChargerPower");
         if (v == null) return false;

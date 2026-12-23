@@ -52,6 +52,9 @@ public class EvStatsModule extends AbstractModule {
 		installQSimModule(new AbstractQSimModule() {
 			@Override
 			protected void configureQSim() {
+				if (SocCarryOverListener.ENABLED) {
+					bind(SocCarryOverListener.class).asEagerSingleton();
+				}
 				if (evCfg.getTimeProfiles()) {
                     addQSimComponentBinding(EvModule.EV_COMPONENT).toProvider(
                             SocHistogramTimeProfileCollectorProvider.class);

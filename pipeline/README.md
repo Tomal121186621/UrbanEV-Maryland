@@ -6,7 +6,7 @@ Everything is organized into separate folders by concern.
 ```
 pipeline/
 ├── docs/                      reference material
-│   ├── burra_cirillo_2024_charging_ev_adoption.pdf   the EV-ownership model paper
+│   │                          (EV-ownership model: Burra and Cirillo 2024, doi:10.1016/j.tbs.2024.100834)
 │   └── RTS_Public_File_data_dictionary.xlsx          survey codebook
 ├── src/                       shared modules (importable as `src.*`)
 │   ├── cvae.py  encoders.py   plain mixed CVAE + codec
