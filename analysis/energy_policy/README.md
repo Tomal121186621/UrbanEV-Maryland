@@ -52,7 +52,7 @@ Each script reads the outputs of those above it. `cfg.py` holds the shared setti
 | Fig. 4, generated and recorded travel | `figures/fig_val_trips.py` |
 | Fig. 5, public charging against the station panel | `figures/fig_val_charging.py` |
 | Fig. 6, revenue from the two surcharges; Fig. 9, who buys public charging | `figures/fig_policy.py` |
-| Figs. 7–8, who avoids each instrument and where it goes | `week/response_groups.py`, `week/shift_map.py` → `figures/fig_who_avoids.py` |
+| Figs. 7–8, who avoids each instrument | `week/response_groups.py` → `figures/fig_who_avoids.py`; where the avoided charging goes (text): `week/shift_map.py` |
 | Fig. 10, traffic and the corridor toll | `figures/fig_diversion.py` |
 | Fig. 11, who pays, by income | `week/incidence.py` → `figures/fig_incidence.py` |
 | Figs. 12–13, running-cost advantage | `week/advantage.py` → `figures/fig_advantage.py`, `figures/fig_advantage_curve.py` |
@@ -61,11 +61,11 @@ Each script reads the outputs of those above it. `cfg.py` holds the shared setti
 
 `figures/ep_style.py` is the shared figure style. `inputs/make_mdot_change_events.py` builds the hourly road speeds from the travel time index network; `inputs/build_toll_inputs.py` sums each owner's toll payments.
 
-## Statistical tests in Figs. 7–8
+## Statistical tests behind Figs. 7–8
 
 - Owners are resampled 400 times with Poisson weights. A group's statistic is the change in its taxed charging (or tolled miles) summed over its owners, divided by the same sum in the reference run.
 - A star marks a group whose change differs from that of all other owners: the 95% interval of the difference excludes zero.
-- In the where-it-goes columns, each run is first scaled to the energy the group takes on in the reference run. Travel is the same in both runs, so what leaves one venue equals what arrives at the others.
+- Where the avoided charging goes (`shift_map.py`, reported in the text): each run is first scaled to the energy the group takes on in the reference run. Travel is the same in both runs, so what leaves one venue equals what arrives at the others.
 - The same tests are applied to two runs without an instrument; the manuscript reports how many cells they mark.
 
 ## Folder layout the scripts expect
