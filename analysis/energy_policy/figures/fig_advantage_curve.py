@@ -16,10 +16,10 @@ C = pd.read_csv(D / "advantage_curve.csv"); L = C[C.kind == "line"]; P = C[C.kin
 # half of the energy they used in the measurement window); for every other instrument the two agree within a few per cent.
 _a = pd.read_csv(D / "advantage_per_agent.csv", index_col=0); _a = _a[_a.miles > 0]; _R = _a["pay_Per-mile, all roads"].sum()
 P["revenue_share"] = [_a[f"pay_{n}"].sum() / _R if f"pay_{n}" in _a else x for n, x in zip(P.instrument, P.revenue_share)]
-LINE = {"Flat fee": ("Flat fee", "-"), "Per-mile, all roads": ("Per-mile, all roads", "--")}
+LINE = {"Flat fee": ("Flat fee", "-"), "Per-mile, all roads": ("Per-mile charge", "--")}
 PTS = [("Maryland fee (enacted)", "Maryland's enacted fee", "o", "white"), ("Residential surcharge", "Residential surcharge", "^", G2), ("Public surcharge", "Public surcharge", "D", K),
        ("Combined surcharge", "Residential 2¢ + public 5¢", "*", K),
-       ("Per-mile, interstate only", "Per-mile, freeways", "v", "white"), ("Per-mile, corridor only", "Per-mile, corridors", "s", "white")]
+       ("Per-mile, interstate only", "Freeway charge", "v", "white"), ("Per-mile, corridor only", "Corridor toll", "s", "white")]
 def rates(d):                                                                              # "3¢ and 6¢", "10–50¢": the rates of a surcharge that fall inside the axis
     c = sorted(int(n.split()[-2]) for n in d.instrument); return f"{c[0]}¢" if len(c) == 1 else f"{c[0]}¢ and {c[1]}¢" if len(c) == 2 else f"{c[0]}–{c[-1]}¢"
 fig, (a, b) = plt.subplots(1, 2, figsize=(DOUBLE, 0.46 * DOUBLE), sharey=False)

@@ -13,7 +13,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ep_style import *
 B = pd.read_csv(Path(__file__).resolve().parents[1] / "week_out/incidence_bands.csv").set_index("income_usd"); x = np.arange(len(B)); fuel = B.fuel_tax
-ser = [("Flat fee", "Flat fee", "white", ""), ("Per-mile, all roads", "Per-mile, all roads", G2, ""), ("Residential surcharge", "Residential surcharge", G4, "////"), ("Public surcharge", "Public surcharge", K, "")]
+ser = [("Flat fee", "Flat fee", "white", ""), ("Per-mile, all roads", "Per-mile charge", G2, ""), ("Residential surcharge", "Residential surcharge", G4, "////"), ("Public surcharge", "Public surcharge", K, "")]
 BL = {25000: "<50", 62500: "50–75", 87500: "75–100", 125000: "100–150", 200000: "≥150"}                      # household income, $ thousand
 fig, axs = plt.subplots(2, 1, figsize=(DOUBLE, 0.62 * DOUBLE), sharex=True, gridspec_kw=dict(height_ratios=[1.25, 1])); bw = 0.19
 for k, ax in enumerate(axs):
