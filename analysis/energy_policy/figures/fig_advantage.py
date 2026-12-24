@@ -21,7 +21,7 @@ for n, lab, c, ls, mk, mfc in STY:
     b.plot(range(len(BINS)), 100 * d.share_advantage_gone, color=c, ls=ls, marker=mk, ms=3.4, mfc=mfc, mec=c, lw=0.9)
 base = M[M.instrument == names[0]].set_index("value").reindex(BINS)
 none, = b.plot(range(len(BINS)), 100 * base.share_no_advantage_before, color=G3, lw=0.8, ls="-", label="No instrument (b)")
-for ax, yl in ((a, "Advantage removed (%)"), (b, "Owners left with no advantage (%)")):
+for ax, yl in ((a, "Saving removed (%)"), (b, "Owners left with no saving (%)")):
     ax.set_xticks(range(len(BINS))); ax.set_xticklabels(BINS, fontsize=7); ax.set_xlabel("Annual mileage (thousand miles)"); ax.set_ylabel(yl); ax.set_ylim(0, None)
 # one legend for both panels, below them: every line of (a) is also in (b), which adds the share before any instrument
 h, l = a.get_legend_handles_labels(); panel_label(a, 0); panel_label(b, 1)

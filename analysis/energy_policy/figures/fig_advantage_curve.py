@@ -34,7 +34,7 @@ for n, lab, mk, mfc in PTS:
 for g, col, y in (("No home charger", K, None), ("Plug-in hybrids", G2, None)):
     d = L[(L.instrument == "Flat fee") & (L.group == g)]; b.annotate(g, (100 * d.revenue_share.iloc[-1], 100 * d.share_no_advantage.iloc[-1]), xytext=(-4, 5), textcoords="offset points", ha="right", fontsize=7, color=col)
 for ax in (a, b):
-    ax.axvline(100, color=G3, lw=0.6, zorder=0); ax.set_xlim(0, 150); ax.set_ylim(0, None); ax.set_xlabel("Revenue raised (% of $R^*$)"); ax.set_ylabel("Owners left with no advantage (%)")
+    ax.axvline(100, color=G3, lw=0.6, zorder=0); ax.set_xlim(0, 150); ax.set_ylim(0, None); ax.set_xlabel("Revenue raised (% of $R^*$)"); ax.set_ylabel("Owners left with no saving (%)")
 panel_label(a, 0); panel_label(b, 1)
 fig.tight_layout(w_pad=1.4); fig.subplots_adjust(bottom=0.34)                # the key of panel (a) goes under the panels: inside, it covered the lines
 fig.legend(*a.get_legend_handles_labels(), loc="lower center", ncol=4, bbox_to_anchor=(0.5, 0.0), fontsize=7, frameon=False, handlelength=2.4, columnspacing=1.2)
