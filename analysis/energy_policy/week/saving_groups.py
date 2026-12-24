@@ -45,3 +45,17 @@ R = pd.DataFrame(rows); R.round(3).to_csv(OUT / "saving_groups.csv", index=False
 pd.set_option("display.width", 260); pd.set_option("display.max_rows", 80)
 print(R.drop(columns=["owners", "miles"]).round(0).to_string(index=False))
 m = R.dimension.str.startswith("Model") & ~R.group.str.startswith("Other"); print(f"models shown: {int(m.sum())}, {R.owners_pct[m].sum():.0f}% of owners")
+
+# ---- Maryland's enacted fee and the ways of closing the rest of the gap: a higher fee, or the enacted fee with a per-mile
+# charge or a surcharge on top. Each top-up is the simulated run nearest the remainder, scaled to it as in week/incidence.py.
+# Share of owners whose payment is at least their saving, for all owners and for two groups. -> week_out/saving_topup.csv
+T = pd.read_csv(OUT / "tax_per_agent.csv"); Rs = float(pd.read_csv(OUT / "rstar.csv").rstar_musd[0]) * 1e6 / SAMPLE
+FEE = "Maryland fee (enacted)"; gap = Rs - T[f"tax_{FEE}"].sum(); a = v.advantage_usd; fee = v[f"pay_{FEE}"]
+TOP = [("Enacted fee alone", None), ("Enacted fee raised to close the gap", FEE), ("Enacted fee + per-mile charge", "Per-mile, all roads"),
+       ("Enacted fee + residential surcharge", "Residential surcharge 3 c/kWh"), ("Enacted fee + public surcharge", "Public surcharge 25 c/kWh")]
+SUB = {"all": np.ones(len(v), bool), "under_20_miles": (G["Miles a day"] == "Under 20 miles a day").to_numpy(), "income_under_50k": (G["Income"] == "Under $50,000").to_numpy()}
+tp = []
+for lab, col in TOP:
+    k = 0.0 if col is None else gap / T[f"tax_{col}"].sum(); pay = fee + (0.0 if col is None else k * v[f"pay_{col}"])
+    tp.append(dict(option=lab, scale_of_top_up=k, taken_pct=100 * pay.sum() / a.sum(), **{f"none_{s}_pct": 100 * ((a - pay)[m] <= 0).mean() for s, m in SUB.items()}))
+TP = pd.DataFrame(tp); TP.round(3).to_csv(OUT / "saving_topup.csv", index=False); print(TP.round(2).to_string(index=False))

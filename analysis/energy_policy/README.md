@@ -33,7 +33,7 @@ Each script reads the outputs of those above it. `cfg.py` holds the shared setti
 | 3 | `energy.py`, `gas.py`, `usebasis.py` | energy by venue and surcharge revenue for every run, day-by-day energy balance, hybrid gasoline use |
 | 3 | `welfare.py`, `elasticity.py`, `network.py` | cost of avoidance, price elasticity, which stations lose sales |
 | 4 | `static.py`, `tolls.py`, `hybrid_bound.py`, `passthrough.py`, `mileage.py` | static forecast and closing rates, toll revenue and diversion, bounds |
-| 5 | `advantage.py`, `saving_groups.py`, `adoption.py` | fuel-cost saving per owner, and by group of owners and vehicle model, with the share each instrument takes |
+| 5 | `advantage.py`, `saving_groups.py`, `adoption.py` | fuel-cost saving per owner, and by group of owners and vehicle model, with the share each instrument takes. `saving_groups.py` also gives the owners left with no saving when the enacted fee is raised or topped up to close the gap |
 | 6 | `incidence.py`, `mpg_sens.py` | who pays; comparison table; fuel-economy sensitivity |
 | 6 | `diversion_detail.py`, `diversion_groups.py` | where diverted traffic goes; who diverts |
 | 7 | `response_groups.py` | who avoids each instrument, by group of owner, with bootstrap tests |
