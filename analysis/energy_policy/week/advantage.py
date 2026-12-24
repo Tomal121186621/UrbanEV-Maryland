@@ -2,7 +2,8 @@
 """Running-cost advantage of each simulated electric vehicle over a comparable gasoline car, and the share of it each
 instrument removes. Nothing is borrowed: every term is a simulated quantity or a posted price.
 
-  gasoline car   annual miles / class-matched mpg x regular gasoline price (pump price, fuel tax included)
+  gasoline car   annual miles / class-matched mpg x the pump price (fuel tax included) of the grade of gasoline the EPA lists
+                 for that car, regular or premium (research/comparison_car_fuel_grade.csv)
   electric car   the energy the owner's annual driving needs x the average price the owner paid per kWh in the run on
                  days 2-5 (venue prices, the run's surcharge, unplanned fast charging at the fast price, gasoline burnt
                  by a plug-in hybrid when its battery is empty); plus tolls
@@ -17,10 +18,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cfg import *
 from extract import unmet
 from usebasis import factor
-GAS = 3.881; K = A / NWIN
+GAS = 3.881; GAS_PREMIUM = 4.805; K = A / NWIN          # AAA Maryland pump prices, 16 July 2026, as in the hybrids' gasoline cost
 per = pd.read_csv(RUNS / REF / "output_persons.csv.gz", sep=";", usecols=["person", "evType", "evModel", "income", "hh_income_detailed", "home_type", "home_county", "homeChargerPower", "home_ownership", "phevGasCostPerKwh"]).set_index("person")
 b = pd.read_csv(OUT / "bench_per_agent.csv").set_index("vehicle_id").reindex(per.index); RS = pd.read_csv(OUT / "rstar.csv").iloc[0]
 bev = per.evType == "BEV"
+# Fuel grade (EPA fuelType1): of each comparison car, and of each plug-in hybrid's own engine. Two hybrid models (Lexus NX/RX,
+# Mazda CX-90) were simulated with gasoline at the regular price although the EPA lists premium; their gasoline is costed at premium here.
+FG = pd.read_csv(ROOT / "research/comparison_car_fuel_grade.csv").set_index("ev_type")
+GASP = per.evModel.map(FG.grade_used).map({"regular": GAS, "premium": GAS_PREMIUM}); assert GASP.notna().all()
+OWN = per.evModel.map(((FG.own_gasoline_epa == "premium") & (FG.own_gasoline_simulated == "regular")).map({True: GAS_PREMIUM / GAS, False: 1.0})).fillna(1.0)
 
 miles = b.daily_base_vmt_mi * A
 def window(run, pub_sur=0.0, home_sur=0.0):
@@ -29,7 +35,7 @@ def window(run, pub_sur=0.0, home_sur=0.0):
     price = s.charger_type.map(BASE_PRICE).fillna(0.0) + np.where(s.charger_type.isin(PUBX), pub_sur, 0.0) + np.where(s.charger_type == "home", home_sur, 0.0)
     c = (s.kwh * price).groupby(s.person_id).sum().reindex(per.index).fillna(0.0); e = s.groupby("person_id").kwh.sum().reindex(per.index).fillna(0.0)
     u = unmet(run); u = u[(u.t >= WIN[0]) & (u.t < WIN[1])].groupby("person").kwh.sum().reindex(per.index).fillna(0.0)
-    return c + np.where(bev, u * (BASE_PRICE["DCFC"] + pub_sur), 0.0), pd.Series(np.where(bev, 0.0, u * per.phevGasCostPerKwh.fillna(0.0)), per.index), e + u
+    return c + np.where(bev, u * (BASE_PRICE["DCFC"] + pub_sur), 0.0), pd.Series(np.where(bev, 0.0, u * per.phevGasCostPerKwh.fillna(0.0) * OWN), per.index), e + u
 
 _c0, _g0, _e0 = window(REF)
 E_MODEL = (_e0.groupby(per.evModel).sum() / (b.daily_base_vmt_mi * NWIN).groupby(per.evModel).sum())      # kWh per mile by model, reference run
@@ -51,7 +57,7 @@ def ev_cost(run, pub_sur=0.0, home_sur=0.0, gas_scale=1.0):
         t = pd.read_csv(f, header=None, names=["t", "person", "usd"]); out = out + t[(t.t >= WIN[0]) & (t.t < WIN[1])].groupby("person").usd.sum().reindex(per.index).fillna(0.0) * K
     return out
 
-gas = miles / b.mpg_counterfactual * GAS; ev0 = ev_cost(REF); adv = gas - ev0
+gas = miles / b.mpg_counterfactual * GASP; ev0 = ev_cost(REF); adv = gas - ev0
 d = pd.DataFrame(dict(ev_type=per.evType, miles=miles, gas_car_usd=gas, ev_usd=ev0, advantage_usd=adv, income_band=per.hh_income_detailed,
                       home_charger=per.homeChargerPower.fillna(0) > 0, multi_family=~per.home_type.isin([1, 2])))
 INS = {"Flat fee": pd.Series(RS.flat_fee_usd, per.index), "Maryland fee (enacted)": pd.Series(np.where(bev, 125.0, 100.0), per.index), "Per-mile, all roads": RS.rate_c / 100 * miles}
@@ -122,7 +128,7 @@ EB = pd.DataFrame(eb); EB.round(4).to_csv(OUT / "advantage_exit_bound.csv", inde
 # Gasoline price: the advantage and the owners left without one at other pump prices (rates held at their baseline values)
 gp = []
 for P in (3.0, 3.5, GAS, 4.5, 5.0):
-    a_ = (miles / b.mpg_counterfactual * P - ev_cost(REF, gas_scale=P / GAS))[v.index]
+    a_ = (miles / b.mpg_counterfactual * GASP * P / GAS - ev_cost(REF, gas_scale=P / GAS))[v.index]      # P: the regular price; premium moves in proportion
     gp.append(dict(gasoline_usd_gal=P, mean_advantage=a_.mean(), none_before=(a_ <= 0).mean(), **{f"none_{n}": ((a_ - v[f"pay_{n}"]) <= 0).mean() for n in ("Flat fee", "Per-mile, all roads", "Maryland fee (enacted)")},
                    **{f"removed_{n}": v[f"pay_{n}"].sum() / a_.sum() for n in ("Flat fee", "Per-mile, all roads")}))
 GP = pd.DataFrame(gp); GP.round(4).to_csv(OUT / "advantage_gasprice.csv", index=False)

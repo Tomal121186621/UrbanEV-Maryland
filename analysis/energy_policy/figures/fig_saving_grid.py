@@ -58,4 +58,6 @@ def grid(name, rowsets, labw, tw=1.55, cw=1.5, gap=0.45):
     save(fig, name)
 
 grid("fig_saving_groups", GROUPS, labw=4.6)
-grid("fig_saving_models", MODELS, labw=5.6)
+# By vehicle model: not in the manuscript. The differences between models follow from the gasoline car each model is
+# compared with, which is an assumption of the analysis and not a result. Draw it with: fig_saving_grid.py models
+if "models" in sys.argv[1:]: grid("fig_saving_models", MODELS, labw=5.6)
