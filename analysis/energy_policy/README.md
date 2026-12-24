@@ -33,7 +33,7 @@ Each script reads the outputs of those above it. `cfg.py` holds the shared setti
 | 3 | `energy.py`, `gas.py`, `usebasis.py` | energy by venue and surcharge revenue for every run, day-by-day energy balance, hybrid gasoline use |
 | 3 | `welfare.py`, `elasticity.py`, `network.py` | cost of avoidance, price elasticity, which stations lose sales |
 | 4 | `static.py`, `tolls.py`, `hybrid_bound.py`, `passthrough.py`, `mileage.py` | static forecast and closing rates, toll revenue and diversion, bounds |
-| 5 | `advantage.py`, `adoption.py` | fuel-cost saving per owner and the share each instrument removes |
+| 5 | `advantage.py`, `saving_groups.py`, `adoption.py` | fuel-cost saving per owner, and by group of owners and vehicle model, with the share each instrument takes |
 | 6 | `incidence.py`, `mpg_sens.py` | who pays; comparison table; fuel-economy sensitivity |
 | 6 | `diversion_detail.py`, `diversion_groups.py` | where diverted traffic goes; who diverts |
 | 7 | `response_groups.py` | who avoids each instrument, by group of owner, with bootstrap tests |
@@ -55,10 +55,10 @@ Each script reads the outputs of those above it. `cfg.py` holds the shared setti
 | Figs. 7–8, who avoids each instrument | `week/response_groups.py` → `figures/fig_who_avoids.py`; where the avoided charging goes (text): `week/shift_map.py` |
 | Fig. 10, traffic and the corridor toll | `figures/fig_diversion.py` |
 | Fig. 11, who pays, by income | `week/incidence.py` → `figures/fig_incidence.py` |
-| Figs. 12–13, fuel-cost saving | `week/advantage.py` → `figures/fig_advantage.py`, `figures/fig_advantage_curve.py` |
+| Figs. 12–13, fuel-cost saving by group of owners and by vehicle model | `week/advantage.py` → `week/saving_groups.py` → `figures/fig_saving_grid.py` |
 | Table 4, revenue at every simulated rate | `week/revenue_table.py` |
-| Table 5, fuel-cost saving by group | `week/advantage_table.py` |
-| Table 6, the instruments compared | `week/incidence.py` |
+| Table 5, the instruments compared | `week/incidence.py` |
+| Not in the manuscript: Figs. 7–8 by vehicle model | `week/response_models.py` → `figures/fig_who_avoids_models.py` |
 
 `figures/ep_style.py` is the shared figure style. `inputs/make_mdot_change_events.py` builds the hourly road speeds from the travel time index network; `inputs/build_toll_inputs.py` sums each owner's toll payments.
 
