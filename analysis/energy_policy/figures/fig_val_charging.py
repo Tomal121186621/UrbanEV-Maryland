@@ -245,12 +245,12 @@ a.plot(hrs, 100 * sim_start, color=BLUE, lw=1.0, ls=(0, (4, 2)), marker="o", ms=
 a.set_xlim(0, 24); a.set_xticks(range(0, 25, 6)); a.set_xlabel("Hour of weekday"); a.set_ylabel("Share of daily plug-ins (%)")
 a.set_ylim(0, 1.25 * max(100 * day_share.quantile(0.85).max(), 100 * sim_start.max()))
 pfmt = lambda p: "p < 0.001" if p < 0.001 else f"p = {p:.3f}"
-a.text(0.04, 0.96, f"KS D = {KS_START['D']:.3f}\n{pfmt(KS_START['p'])}", transform=a.transAxes, va="top", fontsize=7)
+a.set_title(f"KS D = {KS_START['D']:.3f}, {pfmt(KS_START['p'])}", loc="right", fontsize=7, pad=2)
 a = ax[1]
 a.plot(hrs, 100 * obs_occ_m, color=K, lw=1.2); a.plot(hrs, 100 * sim_occ_m, color=BLUE, lw=1.0, ls=(0, (4, 2)), marker="o", ms=2.5, mfc="white")
 a.set_xlim(0, 24); a.set_xticks(range(0, 25, 6)); a.set_xlabel("Hour of weekday"); a.set_ylabel("Ports with a vehicle connected (%)")
 a.set_ylim(0, 1.25 * max(100 * obs_occ_m.max(), 100 * sim_occ_m.max()))
-a.text(0.04, 0.96, f"KS D = {KS_OCC['D']:.3f}\n{pfmt(KS_OCC['p'])}", transform=a.transAxes, va="top", fontsize=7)
+a.set_title(f"KS D = {KS_OCC['D']:.3f}, {pfmt(KS_OCC['p'])}", loc="right", fontsize=7, pad=2)
 if NPAN == 3:
     a = ax[2]; x_, y_ = c.obs, c.sim
     lo = min(x_[x_ > 0].min(), y_[y_ > 0].min()) / 1.6; hi = max(x_.max(), y_.max()) * 1.6

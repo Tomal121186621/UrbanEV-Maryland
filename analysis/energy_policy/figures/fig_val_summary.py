@@ -27,7 +27,7 @@ def heat(ax, M, vmax, title, cbl):
     ax.set_title(title, loc="left", fontsize=7.5, pad=3)
     cb = fig.colorbar(im, ax=ax, fraction=0.045, pad=0.03); cb.ax.tick_params(labelsize=6.5); cb.set_label(cbl, fontsize=7)
 
-heat(axs[0], TV, 0.2, "Pairs: TVD, synthetic vs survey", "TVD"); panel_label(axs[0], 0, x=-0.32, y=1.02)
-heat(axs[1], VV, 0.8, "Cramér's V: survey (below), synthetic (above)", "V"); panel_label(axs[1], 1, x=-0.32, y=1.02)
+heat(axs[0], TV, 0.2, "TVD of attribute pairs, synthetic against survey", "TVD"); panel_label(axs[0], 0, x=-0.32, y=1.02)
+heat(axs[1], VV, 0.8, "Cramér's V: survey below the diagonal, synthetic above", "Cramér's V"); panel_label(axs[1], 1, x=-0.32, y=1.02)
 fig.tight_layout(w_pad=2.0)
 save(fig, "fig_val_summary")

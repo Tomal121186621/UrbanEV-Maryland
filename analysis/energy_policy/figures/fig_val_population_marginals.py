@@ -81,16 +81,16 @@ PANELS=[("age_b","Age band","p",True),("gender","Gender","p",True),
         ("hh_income_detailed","Household income","h",True),("hhsize","Household size","h",True),
         ("numvehicle","Vehicles","h",True),("numworkers","Workers","h",False),
         ("home_ownership","Tenure","h",True),("home_type","Dwelling type","h",True)]
-TTL = {"Age band": "Age", "Household income": "Household income (USD)"}
+TTL = {"Age band": "Age", "Household income": "Household income"}
 XL = {"<$15k": "<15k", "$15-25k": "15–25k", "$25-35k": "25–35k", "$35-50k": "35–50k", "$50-75k": "50–75k",
       "$75-100k": "75–100k", "$100-150k": "100–150k", "$150k+": "150k+", "Unemp.(seek)": "Unemp. (seeking)",
       "Unemp.(not)": "Unemp. (not seeking)", "SF detached": "Single-family det.", "SF attached": "Single-family att.",
       "Apt/Condo": "Apartment/condo", "<25": "<25", "25-34": "25–34", "35-44": "35–44", "45-54": "45–54", "55-64": "55–64"}
-STY = [dict(color=G4, edgecolor=G1, lw=0.4, label="Survey, held-out (weighted)"),
+STY = [dict(color=G4, edgecolor=G1, lw=0.4, label="Survey (held out)"),
        dict(color=BLUE, edgecolor=G1, lw=0.4, label="Synthetic population"),
        dict(color=K, edgecolor=K, lw=0.5, label="ACS 2020–2024, Maryland")]
 SHOW_ACS = False      # the paper's figure compares the synthetic population with the held-out survey only (decision of 12 Dec 2026)
-fig, axes = plt.subplots(3, 3, figsize=(DOUBLE, 0.80 * DOUBLE)); axes = axes.ravel()
+fig, axes = plt.subplots(3, 3, figsize=(DOUBLE, 0.74 * DOUBLE)); axes = axes.ravel()
 tv_s, tv_a = [], []
 for k, (ax, (attr, lab, uni, has_acs)) in enumerate(zip(axes, PANELS)):
     has_acs = has_acs and SHOW_ACS
@@ -122,9 +122,10 @@ for k, (ax, (attr, lab, uni, has_acs)) in enumerate(zip(axes, PANELS)):
         t_a = tvd(am.values, ymarg.values); tv_a.append(t_a); ttl += f", ACS {t_a:.3f}"
     elif SHOW_ACS:
         ttl += ", ACS n/a"
-    if not SHOW_ACS: ttl = f"{TTL.get(lab, lab)}  (TVD {t_s:.3f})"
+    if not SHOW_ACS: ttl = TTL.get(lab, lab)
     ax.set_title(ttl, loc="left", fontsize=7.5, pad=3)
-    panel_label(ax, k, x=-0.02, y=1.12 if SHOW_ACS else 1.03)
+    if not SHOW_ACS: ax.set_title(f"TVD {t_s:.3f}", loc="right", fontsize=7, pad=2)      # the statistic at the top right of the panel, as in the trip and charging figures
+    panel_label(ax, k, x=-0.10, y=1.12 if SHOW_ACS else 1.03)
     ax.set_xticks(x); ax.set_xticklabels([XL.get(c, c) for c in idx], rotation=0 if attr in ("hhsize", "numvehicle", "numworkers", "gender", "home_ownership") else 40,
                                          ha="center" if attr in ("hhsize", "numvehicle", "numworkers", "gender", "home_ownership") else "right", fontsize=7)
     if k % 3 == 0: ax.set_ylabel("Share (%)")
@@ -132,7 +133,7 @@ h_, l_ = [], []
 for a in axes:
     for hh, ll in zip(*a.get_legend_handles_labels()):
         if ll not in l_: h_.append(hh); l_.append(ll)
-fig.tight_layout(h_pad=1.2, w_pad=1.0); fig.subplots_adjust(bottom=0.17)
-fig.legend(h_, l_, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.0))
+fig.tight_layout(h_pad=1.0, w_pad=1.0, rect=(0, 0, 1, 0.955))
+fig.legend(h_, l_, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.0), fontsize=7, frameon=False, handlelength=1.6, columnspacing=2.0)      # one key above the panels, as in the other validation figures
 print(f"mean TVD survey {np.mean(tv_s):.4f}" + (f" | ACS {np.mean(tv_a):.4f}" if tv_a else ""))
 save(fig, "fig_val_population_marginals")

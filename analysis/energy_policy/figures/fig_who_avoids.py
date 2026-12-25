@@ -15,7 +15,7 @@ ROWS = [("", "All", [("All owners", "All owners")]),
                                                             ("Hybrid, electric only", "Plug-in hybrid, no gasoline used"), ("Hybrid, uses gasoline", "Plug-in hybrid, gasoline used")]),
         ("Dwelling", "Dwelling", [(g, g) for g in ("Detached house", "Attached house", "Apartment")]),
         ("Household income", "Income", [("Under $50,000", "Under \\$50,000"), ("$50-75,000", "\\$50,000–75,000"), ("$75-100,000", "\\$75,000–100,000"), ("$100-150,000", "\\$100,000–150,000"), ("$150,000 or more", "\\$150,000 or more")]),
-        ("Home", "Home", [(g, g) for g in ("Metropolitan core", "Suburban", "Rural, small-town")]),
+        ("Home county", "Home", [(g, g) for g in ("Metropolitan core", "Suburban", "Rural, small-town")]),
         ("Driving a day", "Miles a day", [("Under 20 miles a day", "Under 20 miles"), ("20-40", "20–40 miles"), ("40-80", "40–80 miles"), ("80 or more", "80 miles or more")])]
 money = lambda c: f"\\${c / 100:g}" if c >= 100 else f"{c:g}¢"
 

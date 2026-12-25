@@ -27,7 +27,7 @@ def series(prefix, col, cents):
     return np.array([0] + cs), q
 fig, axs = plt.subplots(1, 2, figsize=(DOUBLE, 0.36 * DOUBLE)); out = []
 for i, (ax, pre, col, cents, xl) in enumerate(zip(axs, ("pub", "home"), (f"public_gwh{B}", f"home_gwh{B}"), (PUB_C, HOME_C),
-                                                 ("Public-charging surcharge (¢/kWh)", "Residential surcharge (¢/kWh)"))):
+                                                 ("Public surcharge (¢/kWh)", "Residential surcharge (¢/kWh)"))):
     # Revenue as a share of R*, drawn up to XMAX: the rates around the one that closes the gap. Higher simulated rates
     # (public $2.00 and $4.00, residential 22 c) lie off the scale; the lines run on to them and are clipped at the frame.
     x, q = series(pre, col, cents); r = x / 100.0; sim = r * q; st = r * q[0]; P = 100.0 / RSTAR; XMAX = 100 if pre == "pub" else 10; top = 200

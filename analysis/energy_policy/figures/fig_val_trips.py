@@ -154,9 +154,9 @@ hpanel(axs[0], E200, dayTv.km, dayTv.w, dayGv.km, dayGv.w, "Daily vehicle distan
 hpanel(axs[1], E200, dayT.km, dayT.w, dayG.km, dayG.w, "Daily distance per person, all modes (km)", "daily distance (km, 0-200)", pct=True)
 for a_, key_ in ((axs[0], "daily vehicle distance"), (axs[1], "daily distance")):
     a_.set_title("", loc="right"); a_.set_xticks(range(0, 201, 25)); a_.set_xticklabels([str(t) for t in range(0, 200, 25)] + ["200+"]); a_.set_ylabel("Share of days (%)")
-    a_.text(0.97, 0.80, kslab(key_).replace(", ", "\n"), transform=a_.transAxes, ha="right", va="top", fontsize=7)
+    a_.set_title(kslab(key_), loc="right", fontsize=7, pad=2)
 hpanel(axs[2], np.arange(0, 25), T.hr, T.w, G.hr, G.w, "Departure hour", "departure hour", pct=True); axs[2].set_xticks(range(0, 25, 3)); axs[2].set_ylabel("Share of trips (%)")
-axs[2].set_title(kslab("departure time"), loc="right", fontsize=7, pad=2)
+axs[2].set_title(kslab("departure time"), loc="right", fontsize=7, pad=2); axs[2].yaxis.set_major_locator(plt.MaxNLocator(integer=True))
 
 # (d) trips per person
 e = np.arange(1, 14)
@@ -189,7 +189,7 @@ for i, a in enumerate(axs): panel_label(a, i, x=-0.13 if i < 4 else -0.22, y=1.0
 # one key for the whole figure, above the panels
 hh = [plt.Rectangle((0, 0), 1, 1, fc=G4, ec=G3, lw=0.3), plt.Rectangle((0, 0), 1, 1, fc=BLUE, ec=BLUE, lw=0.3)]
 fig.tight_layout(h_pad=1.3, w_pad=1.6, rect=(0, 0, 1, 0.965))
-fig.legend(hh, ["Recorded (held-out survey persons)", "Generated (same persons)"], loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.0), fontsize=7, frameon=False, handlelength=1.6, columnspacing=2.0)
+fig.legend(hh, ["Survey (held-out persons)", "Generated travel (same persons)"], loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.0), fontsize=7, frameon=False, handlelength=1.6, columnspacing=2.0)
 save(fig, "val2_trips")
 
 # ---------------------------------------------------------------- sampling-noise benchmark

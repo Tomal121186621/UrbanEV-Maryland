@@ -102,8 +102,8 @@ def trow(key, label):
 head = lambda t: f"\\addlinespace\n\\multicolumn{{5}}{{@{{}}l}}{{\\textit{{{t}}}}} \\\\"
 L = [trow("main", "Main runs"),
      head("Weight that owners put on money, relative to the main runs"),
-     trow("money scale 0.5", "\\quad Half"), trow("money scale 1.5", "\\quad One and a half times"),
-     trow("earlier money coefficient", "\\quad About five times$^{a}$"),
+     trow("money scale 0.5", "\\quad 0.5 times"), trow("money scale 1.5", "\\quad 1.5 times"),
+     trow("earlier money coefficient", "\\quad About 5 times$^{a}$"),
      head("Owners with a home charger (\\homeAccess\\% in the main runs)"),
      trow("home charger 80%", "\\quad 80\\% of owners"), trow("home charger 96%", "\\quad 96\\% of owners")]
 (ROOT / "paper/energy_policy_overleaf/tables/sens_tab.tex").write_text("\n".join(L) + "\n"); print("[table] sens_tab.tex"); print("\n".join(L))

@@ -21,7 +21,7 @@ GROUPS = [("", [("All", "All owners", "All owners")]),
           ("Dwelling", [("Dwelling", g, g) for g in ("Detached house", "Attached house", "Apartment")]),
           ("Household income", [("Income", "Under $50,000", "Under \\$50,000"), ("Income", "$50-75,000", "\\$50,000–75,000"), ("Income", "$75-100,000", "\\$75,000–100,000"),
                                 ("Income", "$100-150,000", "\\$100,000–150,000"), ("Income", "$150,000 or more", "\\$150,000 or more")]),
-          ("Home", [("Home", g, g) for g in ("Metropolitan core", "Suburban", "Rural, small-town")]),
+          ("Home county", [("Home", g, g) for g in ("Metropolitan core", "Suburban", "Rural, small-town")]),
           ("Driving a day", [("Miles a day", "Under 20 miles a day", "Under 20 miles"), ("Miles a day", "20-40", "20–40 miles"), ("Miles a day", "40-80", "40–80 miles"), ("Miles a day", "80 or more", "80 miles or more")])]
 models = lambda d: [(d, g, g) for g in R.loc[d].index]
 MODELS = [("", [("All", "All owners", "All owners")]), ("Battery-electric", models("Model, Battery-electric")), ("Plug-in hybrid", models("Model, Plug-in hybrid"))]
