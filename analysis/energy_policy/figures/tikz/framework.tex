@@ -66,7 +66,7 @@
 \node[doc=36mm]   (d1) at (29.25,\yD)  {Travel surveys 2017--19\\County populations};
 \node[doc=36mm]   (d2) at (73,\yD)     {County EV registrations\\Vehicle catalogue, 57 models};
 \node[doc=33.5mm] (d3) at (112.25,\yD) {Road network\\Measured hourly speeds};
-\node[doc=33.5mm] (d4) at (148.75,\yD) {1,649 public stations\\Energy prices; fuel tax};
+\node[doc=33.5mm] (d4) at (148.75,\yD) {1,742 public stations\\Energy prices; fuel tax};
 \foreach \x in {29.25, 73, 112.25, 148.75} \draw[feed] (\x,-10.1) -- (\x,\yM);
 % ---------------------------------------------------------------- stage 1: two autoencoders
 \stage{7.5}{51}{\yM}{\yMb}{1\enspace Population and travel}{Validation: held-out survey}
@@ -136,7 +136,7 @@
 \foreach \i/\t/\b in {0/Revenue/{share of the displaced\\ fuel tax \textit{R}\textsuperscript{*}},
                       1/Cost to owners/{per dollar raised},
                       2/Who pays/{by income, dwelling\\ and powertrain},
-                      3/Adoption pressure/{fuel-cost\\ saving removed},
+                      3/Fuel-cost saving/{share each\\ instrument takes},
                       4/Forecast error/{when behaviour\\ is held fixed}}
   \node[res, fill=epgreenl, draw=epgreen, minimum width=28.4mm, minimum height=11.2mm] at (9.5+\i*31.4,\yE-7.4) {\textbf{\t}\\ \b};
 % ---------------------------------------------------------------- lanes
