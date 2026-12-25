@@ -123,12 +123,13 @@
 \draw[flow, rounded corners=1mm] (90.5,\yB-7.4) -- (99.5,\yB-7.4) -- (99.5,\yMb);
 \draw[flow] (27,\yBb) -- (27,\yE);
 \node[anchor=west, inner sep=0, font=\sffamily\itshape\fs{6.5}, text=black!70] at (28.5,{(\yBb+\yE)/2}) {applied to the reference run};
-\node[res, fill=black!8, minimum width=29mm, minimum height=9.5mm] (r0) at (104.5,\yB-3.4) {\textbf{Reference run}\\ no instrument};
-\node[res, fill=eporangel, draw=eporange, minimum width=29mm, minimum height=9.5mm] (r1) at (136.5,\yB-3.4) {\textbf{17 policy runs}\\ one per rate};
-\draw[flow] (r0.north |- 0,\yMb) -- (r0.north);
-\draw[flow] (r1.north |- 0,\yMb) -- (r1.north);
-\draw[flow] (r0.south) -- (r0.south |- 0,\yE);
-\draw[flow] (r1.south) -- (r1.south |- 0,\yE);
+\node[res, fill=black!8, minimum width=19.6mm, minimum height=11.6mm] (r0) at (102.9,\yB-2.4) {\textbf{2 reference}\\ \textbf{runs}\\ no instrument};
+\node[res, fill=eporangel, draw=eporange, minimum width=19.6mm, minimum height=11.6mm] (r1) at (124.4,\yB-2.4) {\textbf{17 policy}\\ \textbf{runs}\\ one per rate};
+\node[res, fill=white, draw=eporange, minimum width=19.6mm, minimum height=11.6mm] (r2) at (145.9,\yB-2.4) {\textbf{15 sensitivity}\\ \textbf{runs}\\ 5 assumptions};
+\foreach \r in {r0, r1, r2} {
+  \draw[flow] (\r.north |- 0,\yMb) -- (\r.north);
+  \draw[flow] (\r.south) -- (\r.south |- 0,\yE);
+}
 % ---------------------------------------------------------------- evaluation
 \def\stagecol{epgreen}
 \stage{7.5}{165.5}{\yE}{\yEb}{4\enspace Evaluation}{Validation: noise between repeat runs; fleet energy balance}
