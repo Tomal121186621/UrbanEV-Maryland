@@ -85,20 +85,24 @@ for lab, b, p, h in VAR:
     rows.append(r)
 S = pd.DataFrame(rows); S.round(2).to_csv(OUT / "sens_summary.csv", index=False); print(S.round(1).T.to_string())
 
-# ---- the paper's sensitivity table (tables/sens_tab.tex), from the summary above. One row per variation, grouped by
-# the assumption varied: public charging sold with no surcharge, then the revenue of each surcharge and its difference
-# from the main run.
-sg = lambda v: ("$-$" if v < 0 else "$+$") + f"{abs(v):.0f}"
+# ---- the paper's sensitivity table (tables/sens_tab.tex), from the summary above, in the terms of the main results:
+# public stations' share of charging, the public surcharge that closes the gap with no response (both from each
+# variation's own reference run), and the closing rates with the response. Each variation was simulated at one rate of
+# each surcharge, so its closing rate is the main closing rate scaled by the ratio of revenue at that rate (and, for the
+# public surcharge, also by the ratio of public charging with no surcharge, which gives a range).
 T = S.set_index("variation")
+hr = [c for c in HOME_C if f"sw_home_{c}c" in e.index]
+HOME_CLOSE = float(np.interp(RSTAR, [e.home_gwh[f"sw_home_{c}c"] * c / 100 for c in hr], hr))   # main runs, interpolated
+def rng(a, b, f="{:.0f}"):
+    lo, hi = sorted((a, b)); lo, hi = f.format(lo), f.format(hi); return lo if lo == hi else f"{lo}--{hi}"
 def trow(key, label):
-    r = T.loc[key]; main = key == "main"
-    return (f"{label} & {r.public_gwh:.0f} & {r.pub_rev_musd:.0f} & {'--' if main else sg(r.pub_rev_vs_main_pct)} & "
-            f"{r.home_rev_musd:.1f} & {'--' if main else sg(r.home_rev_vs_main_pct)} \\\\")
-head = lambda t: f"\\addlinespace\n\\multicolumn{{6}}{{@{{}}l}}{{\\textit{{{t}}}}} \\\\"
-L = [trow("main", "Main run"),
-     head("Weight that owners put on money, relative to the main run"),
+    r = T.loc[key]; hc = HOME_CLOSE / (1 + r.home_rev_vs_main_pct / 100)
+    return f"{label} & {r.public_share_pct:.1f} & {r.close_c_no_response:.0f} & {rng(r.close_c_scaled_base, r.close_c_scaled_rate)} & {hc:.1f} \\\\"
+head = lambda t: f"\\addlinespace\n\\multicolumn{{5}}{{@{{}}l}}{{\\textit{{{t}}}}} \\\\"
+L = [trow("main", "Main runs"),
+     head("Weight that owners put on money, relative to the main runs"),
      trow("money scale 0.5", "\\quad Half"), trow("money scale 1.5", "\\quad One and a half times"),
      trow("earlier money coefficient", "\\quad About five times$^{a}$"),
-     head("Owners with a home charger (\\homeAccess\\% in the main run)"),
+     head("Owners with a home charger (\\homeAccess\\% in the main runs)"),
      trow("home charger 80%", "\\quad 80\\% of owners"), trow("home charger 96%", "\\quad 96\\% of owners")]
-(ROOT / "paper/energy_policy_overleaf/tables/sens_tab.tex").write_text("\n".join(L) + "\n"); print("[table] sens_tab.tex")
+(ROOT / "paper/energy_policy_overleaf/tables/sens_tab.tex").write_text("\n".join(L) + "\n"); print("[table] sens_tab.tex"); print("\n".join(L))
