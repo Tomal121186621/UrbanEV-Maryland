@@ -20,7 +20,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ep_style import *
-C_LOST, C_GAIN, C_TOLL = RED, BLUE, ORANGE          # lost, gained, tolled: the red, blue and orange of the other figures
+C_LOST, C_GAIN, C_TOLL = DARKRED, BLUE, ORANGE          # lost, gained, tolled: the red, blue and orange of the other figures
 
 RUNS = ("sw_base_r", "sw_T5r")             # no-toll reference with route choice, corridor toll
 

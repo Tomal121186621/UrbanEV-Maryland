@@ -51,9 +51,9 @@ pd.concat(out).round(2).to_csv(Path(__file__).resolve().parent / "fig_frontiers_
 runs = [(REF, "No instrument")] + [(r, l) for r, l in (("sw_pub_50c", "+\\$0.50/kWh"), ("sw_pub_200c", "+\\$2.00/kWh")) if r in E.index]
 nh = np.array([E.loc[r, f"planned_public_nohome_gwh{B}"] for r, _ in runs]); pl = np.array([E.loc[r, f"planned_public_gwh{B}"] for r, _ in runs]); un = np.array([E.loc[r, "emergency_dcfc_gwh"] for r, _ in runs])
 fig, ax = plt.subplots(figsize=(SINGLE, 0.8 * SINGLE)); xx = np.arange(len(runs))
-ax.bar(xx, nh, 0.55, color=BLUE, edgecolor=K, lw=0.5, label="Planned, no home charger")
-ax.bar(xx, pl - nh, 0.55, bottom=nh, color=LIGHTBLUE, edgecolor=K, lw=0.5, hatch="////", label="Planned, home charger")
-ax.bar(xx, un, 0.55, bottom=pl, color=ORANGE, edgecolor=K, lw=0.5, label="Unplanned fast charging")
+ax.bar(xx, nh, 0.55, color=AQUA, edgecolor=K, lw=0.5, label="Planned, no home charger")
+ax.bar(xx, pl - nh, 0.55, bottom=nh, color=LIGHTAQUA, edgecolor=K, lw=0.5, hatch="////", label="Planned, home charger")
+ax.bar(xx, un, 0.55, bottom=pl, color=YELLOW, edgecolor=K, lw=0.5, label="Unplanned fast charging")
 for j in range(len(runs)): ax.text(j, pl[j] + un[j] + 0.8, f"{pl[j] + un[j]:.0f}", ha="center", fontsize=7)
 ax.set_xticks(xx); ax.set_xticklabels([l for _, l in runs]); ax.set_xlim(-0.5, len(runs) - 0.5)
 ax.set_ylabel("Public charging (GWh per year)"); ax.set_ylim(0, 1.45 * (pl + un).max()); ax.legend(loc="upper right")

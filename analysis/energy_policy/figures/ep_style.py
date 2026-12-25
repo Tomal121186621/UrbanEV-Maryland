@@ -31,6 +31,11 @@ HATCH = ["", "////", "....", "xxxx", "\\\\\\\\"]
 # (deuteranopia, protanopia, tritanopia); use the colours in this order and do not skip.
 BLUE, ORANGE, AQUA, YELLOW, RED = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e34948"
 LIGHTBLUE = "#9ec5f4"                                  # a lighter step of BLUE, for a sub-group of a blue series
+LIGHTAQUA = "#a8e0cb"                                  # a lighter step of AQUA, likewise
+DARKRED = "#b2182b"                                    # with ORANGE and BLUE on the map: RED is too close to ORANGE
+# Checked with every pair compared (not only neighbours): BLUE, ORANGE, AQUA pass; DARKRED, ORANGE, BLUE pass; AQUA and
+# YELLOW pass. ORANGE with YELLOW, and ORANGE with RED, do not, so they never share a figure. A fourth series in one
+# figure takes dark grey (G1), not a fourth hue.
 CAT = [BLUE, ORANGE, AQUA, YELLOW]
 # Sequential scale for shaded value grids and heat maps: white to dark blue
 SEQ = LinearSegmentedColormap.from_list("ep_blue", ["#ffffff", "#cde2fb", "#86b6ef", "#3987e5", "#1c5cab", "#0d366b"])
