@@ -92,11 +92,12 @@ S = pd.DataFrame(rows); S.round(2).to_csv(OUT / "sens_summary.csv", index=False)
 # public surcharge, also by the ratio of public charging with no surcharge, which gives a range).
 T = S.set_index("variation")
 hr = [c for c in HOME_C if f"sw_home_{c}c" in e.index]
-HOME_CLOSE = float(np.interp(RSTAR, [e.home_gwh[f"sw_home_{c}c"] * c / 100 for c in hr], hr))   # main runs, interpolated
+hx, hy = np.r_[0, hr], np.r_[0, [e.home_gwh[f"sw_home_{c}c"] * c / 100 for c in hr]]              # main residential revenue curve
+hclose = lambda scale: float(np.interp(RSTAR / scale, hy, hx))                                    # as close() for the public curve
 def rng(a, b, f="{:.0f}"):
     lo, hi = sorted((a, b)); lo, hi = f.format(lo), f.format(hi); return lo if lo == hi else f"{lo}--{hi}"
 def trow(key, label):
-    r = T.loc[key]; hc = HOME_CLOSE / (1 + r.home_rev_vs_main_pct / 100)
+    r = T.loc[key]; hc = hclose(1 + r.home_rev_vs_main_pct / 100)
     return f"{label} & {r.public_share_pct:.1f} & {r.close_c_no_response:.0f} & {rng(r.close_c_scaled_base, r.close_c_scaled_rate)} & {hc:.1f} \\\\"
 head = lambda t: f"\\addlinespace\n\\multicolumn{{5}}{{@{{}}l}}{{\\textit{{{t}}}}} \\\\"
 L = [trow("main", "Main runs"),
