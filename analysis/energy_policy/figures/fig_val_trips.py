@@ -142,7 +142,7 @@ def hpanel(ax, e, vT, wT, vG, wG, xl, name, pct=False):
     hT, hG = hist(vT, wT, e), hist(vG, wG, e)
     width = np.diff(e); sc = 100.0 if pct else 1.0 / width
     ax.bar(e[:-1], hT * sc, width, align="edge", color=G4, edgecolor=G3, lw=0.2, label="Recorded (held-out persons)")
-    ax.step(e, np.r_[hG * sc, (hG * sc)[-1]], where="post", color=K, lw=1.0, label="Generated (same persons)")
+    ax.step(e, np.r_[hG * sc, (hG * sc)[-1]], where="post", color=BLUE, lw=1.0, label="Generated (same persons)")
     t = tvd(hT, hG); ax.set_title(f"TVD {t:.3f}", loc="right", fontsize=7, pad=2)
     np.savez(Path(__file__).resolve().parent / "valsum" / f"trip_{name.split(' (')[0].replace(' ', '_')}.npz", e=e, hT=hT, hG=hG, tvd=t)
     ax.set_xlabel(xl); ax.set_xlim(e[0], e[-1]); rows.append(dict(panel=name, tvd=t, basis="held-out test persons"))
@@ -162,7 +162,7 @@ axs[2].set_title(kslab("departure time"), loc="right", fontsize=7, pad=2)
 e = np.arange(1, 14)
 hT, hG = hist(dayT.n, dayT.w, e), hist(dayG.n, dayG.w, e)
 x = np.arange(1, 13); a = axs[3]
-a.bar(x - 0.2, 100 * hT, 0.4, color=G4, edgecolor=G3, lw=0.3); a.bar(x + 0.2, 100 * hG, 0.4, color=K)
+a.bar(x - 0.2, 100 * hT, 0.4, color=G4, edgecolor=G3, lw=0.3); a.bar(x + 0.2, 100 * hG, 0.4, color=BLUE)
 a.set_xticks(range(1, 13)); a.set_xlabel("Trips per day"); a.set_ylabel("Share of days (%)")
 t = tvd(hT, hG); a.set_title(f"TVD {t:.3f}", loc="right", fontsize=7, pad=2); rows.append(dict(panel="trips per person", tvd=t, basis="held-out test persons"))      # a count: total-variation distance, no Kolmogorov-Smirnov test (author's request)
 rows.append(dict(panel="mean trips per person", recorded=np.average(dayT.n, weights=dayT.w), generated=np.average(dayG.n, weights=dayG.w)))
@@ -172,7 +172,7 @@ rows.append(dict(panel="mean daily vehicle km per driver", recorded=VMT["mean_km
 def catpanel(ax, order, cT, wT, cG, wG, name, xl):
     pT, pG = share(cT, wT, order), share(cG, wG, order)
     y = np.arange(len(order))
-    ax.barh(y + 0.2, 100 * pT, 0.4, color=G4, edgecolor=G3, lw=0.3); ax.barh(y - 0.2, 100 * pG, 0.4, color=K)
+    ax.barh(y + 0.2, 100 * pT, 0.4, color=G4, edgecolor=G3, lw=0.3); ax.barh(y - 0.2, 100 * pG, 0.4, color=BLUE)
     ax.set_yticks(y); ax.set_yticklabels(order, fontsize=7); ax.invert_yaxis(); ax.set_xlabel(xl)
     t = tvd(pT, pG); ax.set_title(f"TVD {t:.3f}", loc="right", fontsize=7, pad=2); rows.append(dict(panel=name, tvd=t, basis="held-out test persons"))
 catpanel(axs[4], ACT_ORD, T.act, T.w, G.act, G.w, "trip purpose (destination activity)", "Share of trips by purpose (%)")
@@ -187,7 +187,7 @@ rows.append(dict(panel="daily activity pattern (all patterns)", tvd=t, basis="he
 
 for i, a in enumerate(axs): panel_label(a, i, x=-0.13 if i < 4 else -0.22, y=1.02)
 # one key for the whole figure, above the panels
-hh = [plt.Rectangle((0, 0), 1, 1, fc=G4, ec=G3, lw=0.3), plt.Rectangle((0, 0), 1, 1, fc=K, ec=K, lw=0.3)]
+hh = [plt.Rectangle((0, 0), 1, 1, fc=G4, ec=G3, lw=0.3), plt.Rectangle((0, 0), 1, 1, fc=BLUE, ec=BLUE, lw=0.3)]
 fig.tight_layout(h_pad=1.3, w_pad=1.6, rect=(0, 0, 1, 0.965))
 fig.legend(hh, ["Recorded (held-out survey persons)", "Generated (same persons)"], loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.0), fontsize=7, frameon=False, handlelength=1.6, columnspacing=2.0)
 save(fig, "val2_trips")

@@ -241,13 +241,13 @@ hrs = np.arange(24) + 0.5
 a = ax[0]
 a.fill_between(hrs, 100 * day_share.quantile(0.15), 100 * day_share.quantile(0.85), color=G4, lw=0, label="Observed, 15th–85th percentile of days")
 a.plot(hrs, 100 * obs_start, color=K, lw=1.2, label="Observed")
-a.plot(hrs, 100 * sim_start, color=K, lw=1.0, ls=(0, (4, 2)), marker="o", ms=2.5, mfc="white", label="Simulated")
+a.plot(hrs, 100 * sim_start, color=BLUE, lw=1.0, ls=(0, (4, 2)), marker="o", ms=2.5, mfc="white", label="Simulated")
 a.set_xlim(0, 24); a.set_xticks(range(0, 25, 6)); a.set_xlabel("Hour of weekday"); a.set_ylabel("Share of daily plug-ins (%)")
 a.set_ylim(0, 1.25 * max(100 * day_share.quantile(0.85).max(), 100 * sim_start.max()))
 pfmt = lambda p: "p < 0.001" if p < 0.001 else f"p = {p:.3f}"
 a.text(0.04, 0.96, f"KS D = {KS_START['D']:.3f}\n{pfmt(KS_START['p'])}", transform=a.transAxes, va="top", fontsize=7)
 a = ax[1]
-a.plot(hrs, 100 * obs_occ_m, color=K, lw=1.2); a.plot(hrs, 100 * sim_occ_m, color=K, lw=1.0, ls=(0, (4, 2)), marker="o", ms=2.5, mfc="white")
+a.plot(hrs, 100 * obs_occ_m, color=K, lw=1.2); a.plot(hrs, 100 * sim_occ_m, color=BLUE, lw=1.0, ls=(0, (4, 2)), marker="o", ms=2.5, mfc="white")
 a.set_xlim(0, 24); a.set_xticks(range(0, 25, 6)); a.set_xlabel("Hour of weekday"); a.set_ylabel("Ports with a vehicle connected (%)")
 a.set_ylim(0, 1.25 * max(100 * obs_occ_m.max(), 100 * sim_occ_m.max()))
 a.text(0.04, 0.96, f"KS D = {KS_OCC['D']:.3f}\n{pfmt(KS_OCC['p'])}", transform=a.transAxes, va="top", fontsize=7)
@@ -274,7 +274,7 @@ np.savez(Path(__file__).resolve().parent / "valsum" / 'starts.npz', hrs=hrs, obs
 fig, a = plt.subplots(figsize=(ONEHALF, 0.5 * ONEHALF))
 a.fill_between(hrs, 100 * day_share.quantile(0.15), 100 * day_share.quantile(0.85), color=G4, lw=0, label="Observed, p15–p85")
 a.plot(hrs, 100 * obs_start, color=K, lw=1.2, label="Observed")
-a.plot(hrs, 100 * sim_start, color=K, lw=1.0, ls=(0, (4, 2)), marker="o", ms=2.5, mfc="white", label="Simulated")
+a.plot(hrs, 100 * sim_start, color=BLUE, lw=1.0, ls=(0, (4, 2)), marker="o", ms=2.5, mfc="white", label="Simulated")
 a.set_xlim(0, 24); a.set_xticks(range(0, 25, 3)); a.set_xlabel("Hour of weekday"); a.set_ylabel("Share of daily plug-ins (%)")
 a.legend(loc="upper right", fontsize=6.5); a.set_ylim(0, 1.3 * 100 * day_share.quantile(0.85).max())
 save(fig, "fig_val_session_starts")

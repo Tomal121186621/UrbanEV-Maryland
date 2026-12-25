@@ -15,12 +15,12 @@ VV = np.where(np.isnan(P["vs"]), P["vy"].T, P["vs"])          # lower: survey; u
 fig, axs = plt.subplots(1, 2, figsize=(DOUBLE, 0.44 * DOUBLE))
 
 def heat(ax, M, vmax, title, cbl):
-    im = ax.imshow(np.ma.masked_invalid(M), cmap=plt.get_cmap("Greys"), vmin=0, vmax=vmax)
+    im = ax.imshow(np.ma.masked_invalid(M), cmap=SEQ, vmin=0, vmax=vmax)
     for i in range(n):
         for j in range(n):
             if not np.isnan(M[i, j]):
                 ax.text(j, i, f"{M[i, j]:.2f}".lstrip("0"), ha="center", va="center", fontsize=7,
-                        color="white" if M[i, j] > 0.6 * vmax else K)
+                        color=ink(SEQ(min(M[i, j] / vmax, 1.0))))
     ax.set_xticks(range(n)); ax.set_yticks(range(n))
     ax.set_xticklabels(names, rotation=45, ha="right", fontsize=7); ax.set_yticklabels(names, fontsize=7)
     ax.tick_params(length=0); [s.set_visible(False) for s in ax.spines.values()]

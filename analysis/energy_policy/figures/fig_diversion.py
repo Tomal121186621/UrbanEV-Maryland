@@ -17,11 +17,10 @@ import numpy as np, pandas as pd, geopandas as gpd
 import xml.etree.ElementTree as ET
 from matplotlib.collections import LineCollection
 from matplotlib.lines import Line2D
-# colour, at the author's request for this map only: colour-blind-safe red (lost), blue (gained), orange (tolled)
-C_LOST, C_GAIN, C_TOLL = "#B2182B", "#2166AC", "#E08214"
 from matplotlib.patches import Rectangle
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ep_style import *
+C_LOST, C_GAIN, C_TOLL = RED, BLUE, ORANGE          # lost, gained, tolled: the red, blue and orange of the other figures
 
 RUNS = ("sw_base_r", "sw_T5r")             # no-toll reference with route choice, corridor toll
 

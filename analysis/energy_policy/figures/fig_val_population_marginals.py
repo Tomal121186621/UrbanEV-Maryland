@@ -86,8 +86,8 @@ XL = {"<$15k": "<15k", "$15-25k": "15–25k", "$25-35k": "25–35k", "$35-50k": 
       "$75-100k": "75–100k", "$100-150k": "100–150k", "$150k+": "150k+", "Unemp.(seek)": "Unemp. (seeking)",
       "Unemp.(not)": "Unemp. (not seeking)", "SF detached": "Single-family det.", "SF attached": "Single-family att.",
       "Apt/Condo": "Apartment/condo", "<25": "<25", "25-34": "25–34", "35-44": "35–44", "45-54": "45–54", "55-64": "55–64"}
-STY = [dict(color="white", edgecolor=K, lw=0.5, label="Survey, held-out (weighted)"),
-       dict(color=G3, edgecolor=K, lw=0.5, label="Synthetic population"),
+STY = [dict(color=G4, edgecolor=G1, lw=0.4, label="Survey, held-out (weighted)"),
+       dict(color=BLUE, edgecolor=G1, lw=0.4, label="Synthetic population"),
        dict(color=K, edgecolor=K, lw=0.5, label="ACS 2020–2024, Maryland")]
 SHOW_ACS = False      # the paper's figure compares the synthetic population with the held-out survey only (decision of 12 Dec 2026)
 fig, axes = plt.subplots(3, 3, figsize=(DOUBLE, 0.80 * DOUBLE)); axes = axes.ravel()

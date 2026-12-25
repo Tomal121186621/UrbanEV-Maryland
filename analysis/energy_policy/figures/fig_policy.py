@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Surcharge figures from the seven-day runs, monochrome.
+"""Surcharge figures from the seven-day runs.
 
   fig_frontiers        (a) public and (b) residential surcharge: simulated revenue against the static forecast
                        (rate x reference base) and R*. Public revenue is drawn on all public charging and on planned
@@ -31,10 +31,10 @@ for i, (ax, pre, col, cents, xl) in enumerate(zip(axs, ("pub", "home"), (f"publi
     # Revenue as a share of R*, drawn up to XMAX: the rates around the one that closes the gap. Higher simulated rates
     # (public $2.00 and $4.00, residential 22 c) lie off the scale; the lines run on to them and are clipped at the frame.
     x, q = series(pre, col, cents); r = x / 100.0; sim = r * q; st = r * q[0]; P = 100.0 / RSTAR; XMAX = 100 if pre == "pub" else 10; top = 200
-    ax.plot(x, P * st, color=G2, ls="--", marker="o", mfc="white", mec=G2, label="Static forecast")
-    ax.plot(x, P * sim, color=K, ls="-", marker="o", mfc=K, label="Simulated" + (", all public" if pre == "pub" else ""))
+    ax.plot(x, P * st, color=ORANGE, ls="--", marker="o", mfc="white", mec=ORANGE, label="Static forecast")
+    ax.plot(x, P * sim, color=BLUE, ls="-", marker="o", mfc=BLUE, label="Simulated" + (", all public" if pre == "pub" else ""))
     if pre == "pub":
-        _, qp = series(pre, f"planned_public_gwh{B}", cents); ax.plot(x, P * r * qp, color=G1, ls="-.", marker="s", mfc="white", mec=G1, label="Simulated, planned only")
+        _, qp = series(pre, f"planned_public_gwh{B}", cents); ax.plot(x, P * r * qp, color=AQUA, ls="-.", marker="s", mfc="white", mec=AQUA, label="Simulated, planned only")
         out.append(pd.DataFrame(dict(instrument="public, planned sessions", cents=x, sim_musd=r * qp, static_musd=r * qp[0], base_change_pct=100 * (qp / qp[0] - 1))))
     ax.axhline(100, color=K, lw=0.6, ls=":"); ax.text(XMAX * 1.05, 100, f"$R^*$ = \\${RSTAR:.1f} million", ha="right", va="bottom", fontsize=7)
     for xx, s, qq in zip(x[1:], P * sim[1:], q[1:]):
@@ -51,9 +51,9 @@ pd.concat(out).round(2).to_csv(Path(__file__).resolve().parent / "fig_frontiers_
 runs = [(REF, "No instrument")] + [(r, l) for r, l in (("sw_pub_50c", "+\\$0.50/kWh"), ("sw_pub_200c", "+\\$2.00/kWh")) if r in E.index]
 nh = np.array([E.loc[r, f"planned_public_nohome_gwh{B}"] for r, _ in runs]); pl = np.array([E.loc[r, f"planned_public_gwh{B}"] for r, _ in runs]); un = np.array([E.loc[r, "emergency_dcfc_gwh"] for r, _ in runs])
 fig, ax = plt.subplots(figsize=(SINGLE, 0.8 * SINGLE)); xx = np.arange(len(runs))
-ax.bar(xx, nh, 0.55, color=K, edgecolor=K, lw=0.5, label="Planned, no home charger")
-ax.bar(xx, pl - nh, 0.55, bottom=nh, color="white", edgecolor=K, lw=0.5, hatch="////", label="Planned, home charger")
-ax.bar(xx, un, 0.55, bottom=pl, color=G3, edgecolor=K, lw=0.5, label="Unplanned fast charging")
+ax.bar(xx, nh, 0.55, color=BLUE, edgecolor=K, lw=0.5, label="Planned, no home charger")
+ax.bar(xx, pl - nh, 0.55, bottom=nh, color=LIGHTBLUE, edgecolor=K, lw=0.5, hatch="////", label="Planned, home charger")
+ax.bar(xx, un, 0.55, bottom=pl, color=ORANGE, edgecolor=K, lw=0.5, label="Unplanned fast charging")
 for j in range(len(runs)): ax.text(j, pl[j] + un[j] + 0.8, f"{pl[j] + un[j]:.0f}", ha="center", fontsize=7)
 ax.set_xticks(xx); ax.set_xticklabels([l for _, l in runs]); ax.set_xlim(-0.5, len(runs) - 0.5)
 ax.set_ylabel("Public charging (GWh per year)"); ax.set_ylim(0, 1.45 * (pl + un).max()); ax.legend(loc="upper right")

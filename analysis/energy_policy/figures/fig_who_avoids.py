@@ -31,7 +31,7 @@ def grid(name, blocks, vmax, dec, width, labw=3.9, gap=0.35):
         if title: rows.append(("head", title, y)); y -= 0.9
         for g, lab in groups: rows.append((dim, g, y, lab)); y -= 1.0
         y -= 0.25
-    shade = lambda v: str(1.0 - 0.70 * min(max(v, 0.0) / vmax, 1.0)); xmax = cols[-1][1] + 0.5
+    cell = lambda v: shade(v / vmax); xmax = cols[-1][1] + 0.5
     fig, ax = plt.subplots(figsize=(width, (2.5 - y) * 0.158 + 0.1))
     for r in rows:
         if r[0] == "head": ax.text(-0.5 - labw, r[2], r[1], ha="left", va="center", fontsize=7, fontweight="bold"); continue
@@ -39,8 +39,8 @@ def grid(name, blocks, vmax, dec, width, labw=3.9, gap=0.35):
         for (k, rate, _), xx in cols:
             q = R[(R.instrument == k) & np.isclose(R.rate, rate) & (R.dimension == r[0]) & (R.group == r[1])]
             if not len(q): ax.text(xx, r[2], "–", ha="center", va="center", fontsize=6.8, color=G2); continue
-            q = q.iloc[0]; v = -q.change_pct; fg = "white" if v / vmax > 0.62 else K
-            ax.add_patch(plt.Rectangle((xx - 0.5, r[2] - 0.5), 1, 1, fc=shade(v), ec="white", lw=0.8))
+            q = q.iloc[0]; v = -q.change_pct; fg = ink(cell(v))
+            ax.add_patch(plt.Rectangle((xx - 0.5, r[2] - 0.5), 1, 1, fc=cell(v), ec="white", lw=0.8))
             txt = f"{v:.{dec}f}"; txt = txt[1:] if float(txt) == 0 and txt.startswith("-") else txt
             ax.text(xx + 0.18, r[2], txt.replace("-", "−"), ha="right", va="center", fontsize=6.8, color=fg)                    # numbers share a right edge
             if r[0] != "All" and (q.minus_rest_lo > 0 or q.minus_rest_hi < 0): ax.text(xx + 0.21, r[2] + 0.08, "*", ha="left", va="center", fontsize=6.8, color=fg)

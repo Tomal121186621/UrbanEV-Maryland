@@ -46,8 +46,8 @@ def grid(name, rowsets, labw, tw=1.55, cw=1.5, gap=0.45):
         for kind, c, xx, w in cols:
             if kind == "text":
                 ax.text(xx + w - 0.35, r[2], c[2].format(q[c[0]]), ha="right", va="center", fontsize=6.8, color=K); continue
-            (key, _), vmax = c; v = q[key]; fg = "white" if v / vmax > 0.62 else K
-            ax.add_patch(plt.Rectangle((xx, r[2] - 0.5), w, 1, fc=str(1.0 - 0.70 * min(max(v, 0.0) / vmax, 1.0)), ec="white", lw=0.8))
+            (key, _), vmax = c; v = q[key]; fill = shade(v / vmax); fg = ink(fill)
+            ax.add_patch(plt.Rectangle((xx, r[2] - 0.5), w, 1, fc=fill, ec="white", lw=0.8))
             ax.text(xx + w / 2 + 0.3, r[2], f"{v:.0f}", ha="right", va="center", fontsize=6.8, color=fg)                       # numbers share a right edge
     for kind, c, xx, w in cols:
         lab = c[1] if kind == "text" else c[0][1]
