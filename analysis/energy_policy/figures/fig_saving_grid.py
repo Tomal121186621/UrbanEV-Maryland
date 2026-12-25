@@ -39,7 +39,7 @@ def grid(name, rowsets, labw, tw=1.55, cw=1.5, gap=0.45):
         if title: rows.append(("head", title, y)); y -= 0.9
         for dim, g, lab in groups: rows.append((dim, g, y, lab)); y -= 1.0
         y -= 0.25
-    fig, ax = plt.subplots(figsize=(DOUBLE, (3.6 - y) * 0.158 + 0.1))
+    fig, ax = plt.subplots(figsize=(DOUBLE, (3.6 - y) * 0.132 + 0.1))
     for r in rows:
         if r[0] == "head": ax.text(-labw, r[2], r[1], ha="left", va="center", fontsize=7, fontweight="bold"); continue
         ax.text(-labw + 0.25, r[2], r[3], ha="left", va="center", fontsize=7); q = R.loc[(r[0], r[1])]

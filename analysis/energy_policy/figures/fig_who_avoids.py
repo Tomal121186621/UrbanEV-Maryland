@@ -32,7 +32,7 @@ def grid(name, blocks, vmax, dec, width, labw=3.9, gap=0.35):
         for g, lab in groups: rows.append((dim, g, y, lab)); y -= 1.0
         y -= 0.25
     cell = lambda v: shade(v / vmax); xmax = cols[-1][1] + 0.5
-    fig, ax = plt.subplots(figsize=(width, (2.5 - y) * 0.158 + 0.1))
+    fig, ax = plt.subplots(figsize=(width, (2.5 - y) * 0.132 + 0.1))
     for r in rows:
         if r[0] == "head": ax.text(-0.5 - labw, r[2], r[1], ha="left", va="center", fontsize=7, fontweight="bold"); continue
         ax.text(-0.5 - labw + 0.25, r[2], r[3], ha="left", va="center", fontsize=7)
