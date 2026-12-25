@@ -85,13 +85,20 @@ for lab, b, p, h in VAR:
     rows.append(r)
 S = pd.DataFrame(rows); S.round(2).to_csv(OUT / "sens_summary.csv", index=False); print(S.round(1).T.to_string())
 
-# ---- the paper's sensitivity table (tables/sens_tab.tex): one row per variation, from the summary above
-LAB = {"main": "Main runs", "money scale 0.5": "Money scale 0.5", "money scale 1.5": "Money scale 1.5", "earlier money coefficient": "Earlier money weight",
-       "home charger 80%": r"Home charger, 80\% of owners", "home charger 96%": r"Home charger, 96\% of owners"}
+# ---- the paper's sensitivity table (tables/sens_tab.tex), from the summary above. One row per variation, grouped by
+# the assumption varied: public charging sold with no surcharge, then the revenue of each surcharge and its difference
+# from the main run.
 sg = lambda v: ("$-$" if v < 0 else "$+$") + f"{abs(v):.0f}"
-L = []
-for _, r in S.iterrows():
-    main = r.variation == "main"
-    L.append(f"{LAB[r.variation]} & {r.public_gwh:.0f} & {sg(r.planned_public_change_pct)} & {r.pub_rev_musd:.0f} & {'' if main else sg(r.pub_rev_vs_main_pct)} & "
-             f"{sg(r.home_change_pct)} & {r.home_rev_musd:.1f} & {'' if main else sg(r.home_rev_vs_main_pct)} \\\\")
+T = S.set_index("variation")
+def trow(key, label):
+    r = T.loc[key]; main = key == "main"
+    return (f"{label} & {r.public_gwh:.0f} & {r.pub_rev_musd:.0f} & {'--' if main else sg(r.pub_rev_vs_main_pct)} & "
+            f"{r.home_rev_musd:.1f} & {'--' if main else sg(r.home_rev_vs_main_pct)} \\\\")
+head = lambda t: f"\\addlinespace\n\\multicolumn{{6}}{{@{{}}l}}{{\\textit{{{t}}}}} \\\\"
+L = [trow("main", "Main run"),
+     head("Weight that owners put on money, relative to the main run"),
+     trow("money scale 0.5", "\\quad Half"), trow("money scale 1.5", "\\quad One and a half times"),
+     trow("earlier money coefficient", "\\quad About five times$^{a}$"),
+     head("Owners with a home charger (\\homeAccess\\% in the main run)"),
+     trow("home charger 80%", "\\quad 80\\% of owners"), trow("home charger 96%", "\\quad 96\\% of owners")]
 (ROOT / "paper/energy_policy_overleaf/tables/sens_tab.tex").write_text("\n".join(L) + "\n"); print("[table] sens_tab.tex")
